@@ -1,0 +1,85 @@
+/**
+ * CryoVerse - CryoResearch Module (Layer 3: For Scientists & Researchers)
+ * Features:
+ * - Open Polar Scientific Datasets Explorer with Live Filter & CSV Export
+ * - NCPOR Expedition Proposal Submission & Berth Allocation Guide
+ * - Madrid Protocol & Indian Antarctic Act 2022 Compliance
+ * - Goa Ice Core Laboratory & Cryo-Repository Specifications
+ */
+
+window.CryoResearch = (function() {
+  let datasetsList = [];
+
+  async function init() {
+    await loadDatasets();
+    setupFilters();
+    renderDatasetsTable();
+  }
+
+  async function loadDatasets() {
+    try {
+      const res = await fetch('/api/datasets');
+      datasetsList = await res.json();
+    } catch (e) {
+      console.warn("Could not load datasets from API", e);
+    }
+  }
+
+  function setupFilters() {
+    const stationFilter = document.getElementById('dataset-station-filter');
+    const categoryFilter = document.getElementById('dataset-category-filter');
+
+    if (stationFilter) {
+      stationFilter.addEventListener('change', () => renderDatasetsTable());
+    }
+    if (categoryFilter) {
+      categoryFilter.addEventListener('change', () => renderDatasetsTable());
+    }
+  }
+
+  function renderDatasetsTable() {
+    const container = document.getElementById('datasets-table-body');
+    if (!container) return;
+
+    const stationVal = document.getElementById('dataset-station-filter')?.value || 'all';
+    const catVal = document.getElementById('dataset-category-filter')?.value || 'all';
+
+    const filtered = datasetsList.filter(d => {
+      const matchStation = (stationVal === 'all' || d.station_id === stationVal);
+      const matchCat = (catVal === 'all' || d.category === catVal);
+      return matchStation && matchCat;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#94a3b8;">No scientific datasets found matching the selected filters.</td></tr>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(d => `
+      <tr>
+        <td>
+          <div style="font-weight:700;color:#f8fafc;font-size:0.9rem;">${d.title}</div>
+          <div style="font-size:0.75rem;color:#38bdf8;">${d.station_name} | ${d.doi}</div>
+        </td>
+        <td><span style="background:rgba(255,255,255,0.06);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.75rem;">${d.category}</span></td>
+        <td>
+          <div style="font-size:0.75rem;color:#cbd5e1;max-width:240px;">${d.parameters.slice(0, 3).join(', ')}...</div>
+        </td>
+        <td style="font-family:var(--font-mono);font-size:0.75rem;color:#94a3b8;">${d.time_range}</td>
+        <td>
+          <span style="color:#34d399;font-size:0.75rem;font-weight:600;">${d.access}</span>
+        </td>
+        <td>
+          <a href="/api/datasets/export?id=${d.id}&format=csv" download="${d.id}.csv" class="btn-csv" title="Download sample records in CSV format">
+            📥 CSV Export
+          </a>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  return {
+    init,
+    renderDatasetsTable
+  };
+})();

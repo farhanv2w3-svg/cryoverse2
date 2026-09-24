@@ -1,0 +1,169 @@
+{
+  "curriculum_levels": [
+    {
+      "id": "middle-school",
+      "grade": "Classes 6 - 8 (Middle School STEM)",
+      "theme": "Earth's Frozen Poles: Secrets of Ice, Snow, and Survival",
+      "modules": [
+        {
+          "title": "Why Are the Poles So Cold? Angles of Sunlight & Polar Day/Night",
+          "learning_goals": ["Understand Earth's axial tilt (23.5°)", "Explain why polar regions receive oblique rays", "Describe the phenomena of Midnight Sun and Polar Night."],
+          "activities": ["Flashlight on a globe demonstration", "Shadow length tracker across seasons", "Graphing day length at Svalbard vs. Delhi."],
+          "resources": ["Solar Angle Printable Worksheet", "3D Globe Orbit Animation Kit"]
+        },
+        {
+          "title": "India's Antarctic Odyssey: From Dakshin Gangotri to Bharati",
+          "learning_goals": ["Trace India's Antarctic expedition history since 1981", "Identify key stations (Dakshin Gangotri, Maitri, Bharati)", "Learn how scientists survive -40°C blizzard conditions."],
+          "activities": ["Build a modular paper model of Bharati Station", "Polar ration pack design challenge", "Timeline matching game."],
+          "resources": ["Station Architecture Cut-out Blueprint", "Indian Polar Pioneers Biography Cards"]
+        },
+        {
+          "title": "Polar Food Webs: Krill, Penguins, and Polar Bears",
+          "learning_goals": ["Explain why Antarctic Krill (Euphausia superba) is a keystone species", "Contrast Arctic wildlife (polar bears) with Antarctic wildlife (penguins)", "Understand how food webs collapse when sea ice melts."],
+          "activities": ["Yarn web of life classroom game", "Blubber insulation ice-water finger test", "Penguin huddle thermodynamics simulation."],
+          "resources": ["Species Food Web Interactive Matrix", "Extreme Animal Adaptation Cards"]
+        }
+      ]
+    },
+    {
+      "id": "high-school",
+      "grade": "Classes 9 - 12 (Secondary & Senior Secondary)",
+      "theme": "Cryospheric Climate Feedback Loops & Polar Geosciences",
+      "modules": [
+        {
+          "title": "The Ice-Albedo Positive Feedback Loop & Arctic Amplification",
+          "learning_goals": ["Define albedo and measure reflectivity of fresh snow (0.8-0.9) vs. open ocean (0.06)", "Derive the mathematical positive feedback loop of melting ice", "Examine why the Arctic is warming 4x faster than the global mean."],
+          "activities": ["Laboratory albedo heating test with white foil vs. dark water under heat lamps", "Satellite albedo change computation from MODIS data", "Mathematical feedback loop diagramming."],
+          "resources": ["Digital Albedo Sandbox Simulation", "CBSE/NCERT Physics & Geography Alignment Guide"]
+        },
+        {
+          "title": "Ice Core Paleoclimatology: Reading 800,000 Years in Trapped Air Bubbles",
+          "learning_goals": ["Understand how firn compacts into glacial ice, trapping ancient atmosphere", "Analyze oxygen isotope ratios (δ18O and δD) as proxies for paleo-temperature", "Correlate Milankovitch orbital cycles with past ice ages and atmospheric CO2."],
+          "activities": ["Simulated wax-and-effervescent tablet ice core analysis lab", "Plotting EPICA Dome C ice core datasets", "Calculating rate of modern CO2 rise vs. pre-industrial baseline."],
+          "resources": ["Epica & Vostok Ice Core Data Sheet", "Paleoclimate Proxy Teacher Guide"]
+        },
+        {
+          "title": "The Third Pole: Himalayan Glaciers and India's Water Security",
+          "learning_goals": ["Identify why the Hindu Kush Himalaya is termed the 'Third Pole'", "Understand glacier mass balance equations (Accumulation vs. Ablation)", "Evaluate risks of Glacial Lake Outburst Floods (GLOFs) to downstream Indian communities."],
+          "activities": ["Case study analysis of Gepang Gath proglacial lake expansion", "Google Earth satellite time-lapse measuring Gangotri & Bara Shigri retreat", "Disaster management evacuation plan design."],
+          "resources": ["Himalayan Cryosphere Atlas PDF", "GLOF Risk Assessment Worksheet"]
+        }
+      ]
+    },
+    {
+      "id": "undergrad",
+      "grade": "College / University Undergraduate",
+      "theme": "Advanced Polar Oceanography, Space Weather & Geopolitics",
+      "modules": [
+        {
+          "title": "Southern Ocean Circulation, Thermohaline Conveyor, and Carbon Sequestration",
+          "learning_goals": ["Map the Antarctic Circumpolar Current (ACC) and Antarctic Bottom Water (AABW) genesis", "Calculate the Southern Ocean's role in sequestering 40% of anthropogenic marine carbon", "Assess how freshwater meltwater caps inhibit ocean ventilation."],
+          "activities": ["Density-driven stratified tank experiment using chilled brine and dyed freshwater", "Analysis of Argo float salinity/temperature profiles in Prydz Bay", "Box model carbon flux simulation."],
+          "resources": ["Physical Oceanography Lab Manual", "Python Ocean Data Processing Jupyter Notebook Template"]
+        },
+        {
+          "title": "Polar Aeronomy & Auroral Magnetospheric Coupling",
+          "learning_goals": ["Examine geomagnetic field lines converging at polar cusps", "Understand magnetospheric substorms and auroral electrojets", "Analyze HF radar and ionosonde soundings from Maitri and Bharati."],
+          "activities": ["Real-time geomagnetic Kp index analysis during coronal mass ejections", "Interpreting magnetometer magnetograms from Schirmacher Oasis", "GNSS scintillation risk forecasting."],
+          "resources": ["Geomagnetism Data Interpretation Guide", "Space Weather Satellite Downlink Specs"]
+        },
+        {
+          "title": "The Antarctic Treaty System, Madrid Protocol & The Indian Antarctic Act 2022",
+          "learning_goals": ["Analyze the 1959 Antarctic Treaty (peaceful scientific use, non-militarization, non-claim)", "Evaluate environmental impact assessment (EIA) protocols under the Madrid Protocol (1991)", "Study the historic Indian Antarctic Act 2022 passed by the Indian Parliament."],
+          "activities": ["Model Antarctic Treaty Consultative Meeting (ATCM) classroom simulation", "Drafting a Comprehensive Environmental Evaluation (CEE) for a new polar base", "Legal review of criminal jurisdiction and bioprospecting in Antarctica."],
+          "resources": ["Indian Antarctic Act 2022 Text & Commentary", "Madrid Protocol Annexes Reference"]
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "exp-albedo",
+      "title": "The Great Albedo Experiment: White Snow vs. Dark Ocean",
+      "objective": "Prove experimentally how dark ocean water absorbs significantly more solar radiation than white ice and snow.",
+      "materials": ["2 Identical plastic trays or beakers", "White card / Styrofoam sheet", "Black paper / dark dye", "Water", "2 Thermometers or digital temperature probes", "1 Table lamp (100W incandescent or halogen heat lamp)"],
+      "duration": "30 minutes",
+      "steps": [
+        "Fill both trays with equal amounts of cold water (e.g. 500 ml at 15°C).",
+        "Place white styrofoam/white paper floating on Tray A (simulating sea ice).",
+        "Place black paper / dark surface floating in Tray B (simulating open ocean).",
+        "Position the heat lamp equidistant (30 cm) above both trays.",
+        "Record the temperature of both trays every 2 minutes for 20 minutes.",
+        "Plot the temperature curve and calculate the rate of thermal absorption (ΔT/Δt)."
+      ],
+      "expected_result": "Tray B (dark open ocean) heats up 2.5x to 3x faster than Tray A (reflective white ice), clearly demonstrating the planetary runaway feedback of vanishing polar sea ice."
+    },
+    {
+      "id": "exp-sea-vs-land-ice",
+      "title": "Sea Ice vs. Land Ice: Which Causes Sea Level Rise?",
+      "objective": "Resolve the common misconception regarding melting floating icebergs vs. melting continental ice sheets on global sea level rise.",
+      "materials": ["2 Clear glass tumblers or transparent plastic food containers", "Water", "Ice cubes (approx. 10 equal sized)", "Play dough, stone, or clay platform to act as land mass", "Permanent marker pen or ruler"],
+      "duration": "45 minutes",
+      "steps": [
+        "In Container A (Sea Ice): Add water and float 5 ice cubes. Mark the exact water level with the marker pen while ice is floating.",
+        "In Container B (Land Ice): Place a clay/rock platform above the water level. Place 5 ice cubes on top of the platform so they are not in the water. Mark the initial water level.",
+        "Allow all ice in both containers to melt completely at room temperature.",
+        "Inspect and measure the new water level against the initial marks in both containers."
+      ],
+      "expected_result": "In Container A (floating sea ice), the water level DOES NOT change (Archimedes' Principle). In Container B (land-based ice like Antarctic ice sheet or Greenland), the water level RISES substantially. This proves that melting Antarctic and Himalayan land ice poses the existential threat to coastal cities like Mumbai and Kolkata."
+    },
+    {
+      "id": "exp-salinity-conveyor",
+      "title": "The Global Thermohaline Conveyor Belt: Brine Rejection in Action",
+      "objective": "Demonstrate how cold, salty water sinks to the ocean bottom in polar regions to drive the planetary ocean conveyor belt.",
+      "materials": ["Clear rectangular acrylic tank or large glass bowl", "Room temperature tap water", "Very cold water (chilled with ice) mixed with table salt (brine)", "Food coloring (Blue for cold brine, Red for warm freshwater)"],
+      "duration": "20 minutes",
+      "steps": [
+        "Fill the tank with room temperature tap water and let it settle completely.",
+        "Gently pipette 50 ml of warm red-colored freshwater at one end of the surface.",
+        "At the opposite end, gently pipette cold dense blue-colored brine (simulating brine rejection during polar sea ice formation).",
+        "Observe the stratification and circulation currents."
+      ],
+      "expected_result": "The dense blue polar brine plunges straight to the tank bottom and creeps across the floor as a deep bottom current (just like Antarctic Bottom Water), while warm red water floats at the surface, demonstrating global thermohaline ocean circulation."
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "q1",
+      "question": "What was the name of India's very first scientific research station erected in Antarctica in 1983?",
+      "options": ["Bharati", "Maitri", "Dakshin Gangotri", "Himadri"],
+      "answer": 2,
+      "explanation": "Dakshin Gangotri was constructed in 1983-84 during the 3rd Indian Antarctic Expedition led by Dr. Harsh K. Gupta. It was decommissioned in 1990 after being submerged by drifting snow."
+    },
+    {
+      "id": "q2",
+      "question": "Where is India's dedicated Arctic research station, 'Himadri', located?",
+      "options": ["Nuuk, Greenland", "Ny-Ålesund, Svalbard (Norway)", "Reykjavik, Iceland", "Murmansk, Russia"],
+      "answer": 1,
+      "explanation": "Himadri was inaugurated on July 1, 2008 in Ny-Ålesund, Svalbard, Norway—the northernmost permanent civilian research settlement on Earth."
+    },
+    {
+      "id": "q3",
+      "question": "What is 'IndARC', deployed by India in Kongsfjorden in 2014?",
+      "options": ["A polar satellite", "An underwater moored multi-sensor observatory", "An ice-breaking research ship", "A high-altitude drone"],
+      "answer": 1,
+      "explanation": "IndARC is India's first multi-sensor underwater moored observatory, tethered at 192 meters depth in the Arctic fjord of Kongsfjorden to continuously track water temperature, salinity, and currents."
+    },
+    {
+      "id": "q4",
+      "question": "Which pristine freshwater lake is located adjacent to India's Maitri station in the Schirmacher Oasis?",
+      "options": ["Lake Vostok", "Lake Priyadarshini", "Lake Ellsworth", "Lake Baikal"],
+      "answer": 1,
+      "explanation": "Lake Priyadarshini is a freshwater periglacial lake beside Maitri station, carefully monitored and protected under the Antarctic Treaty environmental protocols."
+    },
+    {
+      "id": "q5",
+      "question": "Which Indian research outpost is situated at an elevation of 4,080 meters in the Himalayas (Third Pole)?",
+      "options": ["Maitri-II", "Himansh", "Gruvebadet", "Sagar Kanya"],
+      "answer": 1,
+      "explanation": "Himansh, located at Sutri Dhaka in the Chandra Basin of Spiti Valley, Himachal Pradesh, monitors Western Himalayan glaciers and water security."
+    },
+    {
+      "id": "q6",
+      "question": "Why does melting floating Arctic sea ice NOT directly cause global sea level rise, whereas melting Antarctic glaciers do?",
+      "options": ["Arctic ice is made of salt water", "Floating ice already displaces its own weight of water (Archimedes' Principle)", "Arctic ice is too thin", "Arctic water evaporates immediately"],
+      "answer": 1,
+      "explanation": "Floating ice already displaces an equivalent volume of water equal to its mass (Archimedes' principle). However, Antarctic glaciers sit on continental rock; when they melt, new water is added to the ocean basin!"
+    }
+  ]
+}

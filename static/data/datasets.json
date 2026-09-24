@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ds-himadri-bc",
+    "station_id": "himadri",
+    "station_name": "Himadri (Arctic)",
+    "title": "Aethalometer Equivalent Black Carbon (eBC) & Aerosol Optical Depth",
+    "category": "Atmospheric Sciences",
+    "parameters": ["eBC Concentration (ng/m3)", "AOD (500 nm)", "Angstrom Exponent", "Wind Direction (°)", "Air Temp (°C)"],
+    "records_count": 8760,
+    "time_range": "2022 - 2025 (Hourly)",
+    "instrument": "Magee Scientific AE-33 Aethalometer & CIMEL Sunphotometer",
+    "description": "Continuous high-time-resolution measurements of equivalent black carbon (eBC) at Ny-Ålesund, Svalbard. Used to track transboundary pollution, Siberian forest fire smoke transport, and local snow albedo reduction.",
+    "sample_data": [
+      {"timestamp": "2024-03-01 00:00", "temp_c": -18.4, "ebc_ng_m3": 42.1, "aod_500nm": 0.082, "wind_speed_ms": 6.2},
+      {"timestamp": "2024-03-01 06:00", "temp_c": -19.1, "ebc_ng_m3": 48.5, "aod_500nm": 0.089, "wind_speed_ms": 7.1},
+      {"timestamp": "2024-03-01 12:00", "temp_c": -16.8, "ebc_ng_m3": 54.3, "aod_500nm": 0.095, "wind_speed_ms": 5.8},
+      {"timestamp": "2024-03-01 18:00", "temp_c": -17.5, "ebc_ng_m3": 51.0, "aod_500nm": 0.091, "wind_speed_ms": 6.5},
+      {"timestamp": "2024-03-02 00:00", "temp_c": -18.9, "ebc_ng_m3": 44.8, "aod_500nm": 0.084, "wind_speed_ms": 8.0},
+      {"timestamp": "2024-03-02 06:00", "temp_c": -20.2, "ebc_ng_m3": 40.2, "aod_500nm": 0.079, "wind_speed_ms": 9.4},
+      {"timestamp": "2024-03-02 12:00", "temp_c": -17.9, "ebc_ng_m3": 46.7, "aod_500nm": 0.086, "wind_speed_ms": 7.3}
+    ],
+    "doi": "10.5194/acp-22-himadri-bc",
+    "access": "Open Access (CC-BY 4.0 via NPDC)"
+  },
+  {
+    "id": "ds-maitri-ozone",
+    "station_id": "maitri",
+    "station_name": "Maitri (Antarctica)",
+    "title": "Brewer Spectrophotometer Total Column Ozone & ECC Ozonesondes",
+    "category": "Atmospheric & Space Sciences",
+    "parameters": ["Total Column Ozone (Dobson Units)", "Ozonesonde Partial Pressure (mPa)", "Stratospheric Temp (°C)", "Surface UV Index"],
+    "records_count": 3450,
+    "time_range": "1990 - 2025 (Daily Soundings & Direct Sun)",
+    "instrument": "Brewer Ozone Spectrophotometer Mk-IV & En-Sci ECC Ozonesondes",
+    "description": "Multi-decadal records of stratospheric ozone depletion and recovery over East Antarctica. Captures the seasonal emergence and closure of the Antarctic Ozone Hole during austral spring (September-November).",
+    "sample_data": [
+      {"timestamp": "2024-10-01", "temp_c": -24.2, "ozone_du": 178.4, "uv_index": 2.4, "wind_speed_ms": 11.2},
+      {"timestamp": "2024-10-05", "temp_c": -22.8, "ozone_du": 164.2, "uv_index": 2.9, "wind_speed_ms": 14.5},
+      {"timestamp": "2024-10-10", "temp_c": -21.1, "ozone_du": 158.0, "uv_index": 3.4, "wind_speed_ms": 9.8},
+      {"timestamp": "2024-10-15", "temp_c": -19.5, "ozone_du": 182.6, "uv_index": 3.8, "wind_speed_ms": 12.3},
+      {"timestamp": "2024-10-20", "temp_c": -17.8, "ozone_du": 215.1, "uv_index": 4.1, "wind_speed_ms": 8.5},
+      {"timestamp": "2024-10-25", "temp_c": -15.4, "ozone_du": 248.9, "uv_index": 4.6, "wind_speed_ms": 10.0},
+      {"timestamp": "2024-10-30", "temp_c": -13.2, "ozone_du": 284.5, "uv_index": 5.2, "wind_speed_ms": 7.6}
+    ],
+    "doi": "10.1016/j.jastp-maitri-ozone",
+    "access": "Open Access (CC-BY 4.0 via NPDC)"
+  },
+  {
+    "id": "ds-bharati-aws",
+    "station_id": "bharati",
+    "station_name": "Bharati (Antarctica)",
+    "title": "High-Frequency Automated Weather Station (AWS) & Katabatic Winds",
+    "category": "Polar Meteorology & Climate",
+    "parameters": ["Surface Temp (°C)", "Wind Velocity (m/s)", "Peak Gust (m/s)", "Relative Humidity (%)", "Atmospheric Pressure (hPa)", "Solar Irradiance (W/m2)"],
+    "records_count": 52560,
+    "time_range": "2013 - 2025 (10-minute intervals)",
+    "instrument": "Campbell Scientific CR1000 with heated sonic anemometers",
+    "description": "Continuous surface meteorology characterizing ferocious katabatic wind drainage off the East Antarctic ice sheet into Prydz Bay and blizzard thermodynamics.",
+    "sample_data": [
+      {"timestamp": "2024-07-15 00:00", "temp_c": -28.4, "wind_speed_ms": 18.2, "gust_ms": 26.5, "pressure_hpa": 978.2},
+      {"timestamp": "2024-07-15 04:00", "temp_c": -29.1, "wind_speed_ms": 22.4, "gust_ms": 32.1, "pressure_hpa": 974.8},
+      {"timestamp": "2024-07-15 08:00", "temp_c": -30.5, "wind_speed_ms": 29.8, "gust_ms": 41.6, "pressure_hpa": 970.5},
+      {"timestamp": "2024-07-15 12:00", "temp_c": -27.8, "wind_speed_ms": 34.2, "gust_ms": 48.9, "pressure_hpa": 966.1},
+      {"timestamp": "2024-07-15 16:00", "temp_c": -26.2, "wind_speed_ms": 31.0, "gust_ms": 44.2, "pressure_hpa": 968.4},
+      {"timestamp": "2024-07-15 20:00", "temp_c": -28.0, "wind_speed_ms": 24.6, "gust_ms": 35.8, "pressure_hpa": 972.3}
+    ],
+    "doi": "10.1007/s00703-bharati-met",
+    "access": "Open Access (CC-BY 4.0 via NPDC)"
+  },
+  {
+    "id": "ds-indarc-ctd",
+    "station_id": "indarc",
+    "station_name": "IndARC (Arctic Kongsfjorden)",
+    "title": "Kongsfjorden Moored Subsurface Oceanographic Hydrography",
+    "category": "Polar Oceanography",
+    "parameters": ["Depth (m)", "Potential Temperature (°C)", "Salinity (PSU)", "Dissolved Oxygen (μmol/kg)", "Current Speed (cm/s)", "Current Direction (°)"],
+    "records_count": 17520,
+    "time_range": "2014 - 2024 (Annual recovery cycle)",
+    "instrument": "Sea-Bird SBE 37-SM MicroCAT CTD & Teledyne RDI Workhorse Sentinel ADCP",
+    "description": "Continuous high-resolution hydrographic time series anchored at 192m depth inside Kongsfjorden fjord, tracking Atlantic water warm pulses, Arctic water residence times, and glacier runoff stratification.",
+    "sample_data": [
+      {"timestamp": "2024-01-15", "depth_m": 192, "water_temp_c": 1.45, "salinity_psu": 34.88, "dissolved_o2": 312.4, "current_cm_s": 8.4},
+      {"timestamp": "2024-02-15", "depth_m": 192, "water_temp_c": 1.12, "salinity_psu": 34.92, "dissolved_o2": 318.0, "current_cm_s": 9.1},
+      {"timestamp": "2024-03-15", "depth_m": 192, "water_temp_c": 0.85, "salinity_psu": 34.96, "dissolved_o2": 324.5, "current_cm_s": 7.6},
+      {"timestamp": "2024-04-15", "depth_m": 192, "water_temp_c": 1.05, "salinity_psu": 34.94, "dissolved_o2": 329.1, "current_cm_s": 8.0},
+      {"timestamp": "2024-05-15", "depth_m": 192, "water_temp_c": 1.82, "salinity_psu": 34.90, "dissolved_o2": 338.4, "current_cm_s": 12.3},
+      {"timestamp": "2024-06-15", "depth_m": 192, "water_temp_c": 2.45, "salinity_psu": 34.82, "dissolved_o2": 342.1, "current_cm_s": 14.8}
+    ],
+    "doi": "10.1016/j.dsr-indarc-mooring",
+    "access": "Open Access (CC-BY 4.0 via NPDC)"
+  },
+  {
+    "id": "ds-himansh-glacier",
+    "station_id": "himansh",
+    "station_name": "Himansh (Himalayas)",
+    "title": "Chandra Basin Benchmark Glaciers Annual Mass Balance & Ice Velocity",
+    "category": "Glaciology & Cryosphere",
+    "parameters": ["Glacier Name", "Equilibrium Line Altitude (ELA m)", "Net Mass Balance (m w.e.)", "Surface Ice Velocity (m/yr)", "Terminus Retreat (m)"],
+    "records_count": 650,
+    "time_range": "2013 - 2024",
+    "instrument": "Ablation stake networks, Leica GS15 Differential GPS, and Mala GPR",
+    "description": "Glaciological mass balance records for Sutri Dhaka, Batal, Samudra Tapu, and Bara Shigri glaciers in the Chandra Basin, Western Himalayas. Direct ground-truth evidence of cryospheric response to global warming.",
+    "sample_data": [
+      {"year": 2019, "glacier": "Sutri Dhaka", "net_balance_m_we": -0.68, "velocity_m_yr": 18.4, "retreat_m": -12.1},
+      {"year": 2020, "glacier": "Sutri Dhaka", "net_balance_m_we": -0.52, "velocity_m_yr": 17.9, "retreat_m": -9.8},
+      {"year": 2021, "glacier": "Sutri Dhaka", "net_balance_m_we": -0.84, "velocity_m_yr": 19.2, "retreat_m": -14.6},
+      {"year": 2022, "glacier": "Sutri Dhaka", "net_balance_m_we": -0.95, "velocity_m_yr": 20.1, "retreat_m": -18.3},
+      {"year": 2023, "glacier": "Sutri Dhaka", "net_balance_m_we": -1.12, "velocity_m_yr": 21.4, "retreat_m": -22.0},
+      {"year": 2024, "glacier": "Sutri Dhaka", "net_balance_m_we": -1.05, "velocity_m_yr": 20.8, "retreat_m": -19.5}
+    ],
+    "doi": "10.3189/jglac-himansh-chandra",
+    "access": "Open Access (CC-BY 4.0 via NPDC)"
+  }
+]

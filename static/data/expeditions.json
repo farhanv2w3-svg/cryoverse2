@@ -1,0 +1,182 @@
+[
+  {
+    "id": "iae-1",
+    "number": 1,
+    "title": "First Indian Antarctic Expedition (Operation Gangotri)",
+    "season": "1981-1982",
+    "leader": "Dr. Syed Zahoor Qasim (Secretary, Department of Environment)",
+    "vessel": "MV Polar Circle (Chartered Norwegian ice-class ship)",
+    "departure": "December 6, 1981 from Mormugao Harbour, Goa",
+    "landing": "January 9, 1982 at Queen Maud Land (70°03'S, 12°00'E)",
+    "crew_size": 21,
+    "summary": "The historic maiden Indian scientific voyage to Antarctica. Conceived secretly under Prime Minister Indira Gandhi, the team spent 10 days on the ice shelf collecting glaciological, geological, and biological specimens, and set up an unmanned solar-powered automated weather station ('Dakshin Gangotri' automatic station) before returning triumphantly to Goa on February 21, 1982.",
+    "key_achievements": [
+      "Planted the Indian Tricolour on the Antarctic continent for the first time in history.",
+      "Collected 500+ rock and biological samples establishing Indian polar competence.",
+      "Paved the way for India to become a consultative party to the Antarctic Treaty in 1983."
+    ],
+    "category": "antarctic"
+  },
+  {
+    "id": "iae-3",
+    "number": 3,
+    "title": "Third Indian Antarctic Expedition: Erection of Dakshin Gangotri",
+    "season": "1983-1984",
+    "leader": "Dr. Harsh K. Gupta (Eminent Geophysicist)",
+    "vessel": "MV Finnpolaris",
+    "departure": "December 3, 1983",
+    "landing": "December 27, 1983",
+    "crew_size": 81,
+    "summary": "Completed a legendary engineering feat: constructing India's first permanent base, Dakshin Gangotri, in a blistering 60-day summer sprint before the onset of the polar winter. Left behind the historic first wintering team of 12 personnel led by Lt. Col. Satya Swarup Sharma, who overwintered through the polar night.",
+    "key_achievements": [
+      "Built Dakshin Gangotri permanent two-storey prefabricated structure.",
+      "First Indian team to spend the complete polar winter on the frozen continent.",
+      "Awarded Kirti Chakra to expedition members for extraordinary heroism."
+    ],
+    "category": "antarctic"
+  },
+  {
+    "id": "iae-8",
+    "number": 8,
+    "title": "Eighth Indian Antarctic Expedition: Maitri Commissioning",
+    "season": "1988-1989",
+    "leader": "Dr. Amitava Sengupta",
+    "vessel": "MV Thuleland",
+    "departure": "November 29, 1988",
+    "landing": "December 24, 1988",
+    "crew_size": 100,
+    "summary": "Constructed and commissioned India's second permanent station, Maitri, on solid bedrock in the ice-free Schirmacher Oasis. This replaced the rapidly snow-covered Dakshin Gangotri with an enduring facility beside Lake Priyadarshini.",
+    "key_achievements": [
+      "Constructed Maitri station on bedrock to avoid ice burial.",
+      "Installed continuous geomagnetism and ozone monitoring equipment.",
+      "Established long-term environmental protection protocol for Lake Priyadarshini."
+    ],
+    "category": "antarctic"
+  },
+  {
+    "id": "iae-south-pole",
+    "number": 30,
+    "title": "Historic Indian South Pole Overland Traverse",
+    "season": "2010-2011",
+    "leader": "Dr. Rasik Ravindra (Director, NCAOR)",
+    "vessel": "Arctic Truck specialized snow vehicles & traverses",
+    "departure": "November 13, 2010 from Maitri Station",
+    "landing": "Reached South Pole (90°S) on November 22, 2010",
+    "crew_size": 8,
+    "summary": "An intrepid 8-member Indian scientific team traversed 2,300 km across the treacherous crevasses and wind-sculpted sastrugi of the Antarctic plateau from Maitri station to the Geographic South Pole (90°S) at -40°C. They hoisted the Indian flag at the South Pole on November 22, 2010, conducting ground-penetrating radar profiling and snow coring throughout the journey.",
+    "key_achievements": [
+      "First Indian scientific expedition to reach the Geographic South Pole overland.",
+      "Collected shallow snow cores along a 2,300 km transect up to 3,000m altitude.",
+      "Proved operational robustness of Indian extreme cryosphere logistics."
+    ],
+    "category": "antarctic"
+  },
+  {
+    "id": "iae-31",
+    "number": 31,
+    "title": "Thirty-First Indian Antarctic Expedition: Bharati Commissioning",
+    "season": "2011-2012",
+    "leader": "Dr. Rajesh Asthana (GSI) & Dr. B.P. Sharma",
+    "vessel": "MV Ivan Papanin & MV Kaveri",
+    "departure": "November 2011",
+    "landing": "March 18, 2012 (Inauguration)",
+    "crew_size": 65,
+    "summary": "Commissioned India's third Antarctic station, Bharati, in the Larsemann Hills. This modern, multi-tier eco-friendly building gave India a vital strategic and scientific foothold in East Antarctica, directly connected to ISRO's satellite data receiving systems.",
+    "key_achievements": [
+      "Completed construction of Bharati station in Larsemann Hills.",
+      "Installed ISRO AGEOS ground station for real-time satellite remote sensing.",
+      "Enabled high-resolution geological and paleoclimate research in Prydz Bay."
+    ],
+    "category": "antarctic"
+  },
+  {
+    "id": "iae-43",
+    "number": 43,
+    "title": "Forty-Third Indian Antarctic Expedition & Maitri-II Survey",
+    "season": "2023-2024",
+    "leader": "Dr. Shailendra Saini & Senior NCPOR Glaciologists",
+    "vessel": "MV Vasiliy Golovnin (Chartered Polar Vessel)",
+    "departure": "December 2023",
+    "landing": "January 2024",
+    "crew_size": 48,
+    "summary": "Focused on intensive scientific observations and the final geotechnical ground verification for the upcoming Maitri-II station. Deployed advanced cosmic ray neutron detectors and recovered 100-meter ice cores from the polar plateau.",
+    "key_achievements": [
+      "Detailed geotechnical soil and bedrock load testing for Maitri-II construction site.",
+      "Retrieved multi-decadal ice core samples from Queen Maud Land.",
+      "Continued ISRO Cartosat and EOS-04 satellite downlink calibrations at Bharati."
+    ],
+    "category": "antarctic"
+  },
+  {
+    "id": "arc-1",
+    "number": 1,
+    "title": "Maiden Indian Arctic Scientific Expedition",
+    "season": "August 2007",
+    "leader": "Dr. Rasik Ravindra (Director, NCAOR)",
+    "vessel": "Air/Sea expedition via Longyearbyen to Ny-Ålesund",
+    "departure": "August 3, 2007 from New Delhi",
+    "landing": "Ny-Ålesund, Spitsbergen, Svalbard",
+    "crew_size": 5,
+    "summary": "India's maiden scientific expedition to the Arctic. Initiated preliminary glaciological studies on the Kongsvegen and Lovénbreen glaciers and atmospheric measurements, setting the foundation for the establishment of Himadri station one year later.",
+    "key_achievements": [
+      "Signed scientific lease agreements with Kings Bay AS in Ny-Ålesund.",
+      "Commenced first Indian microbial and aerosol sampling in the high Arctic.",
+      "Led directly to the commissioning of Himadri in July 2008."
+    ],
+    "category": "arctic"
+  },
+  {
+    "id": "arc-indarc",
+    "number": 8,
+    "title": "IndARC Mooring & Kongsfjorden Observational Mission",
+    "season": "July 2014",
+    "leader": "Dr. K.P. Krishnan (NCPOR)",
+    "vessel": "RV Teisten (Kings Bay)",
+    "departure": "July 2014",
+    "landing": "Kongsfjorden Fjord (78°57′N, 12°01′E)",
+    "crew_size": 12,
+    "summary": "India deployed IndARC, its first underwater moored observatory at a depth of 192 meters in Kongsfjorden. This mission established continuous round-the-year profiling of Atlantic water intrusion into the Arctic fjord.",
+    "key_achievements": [
+      "Anchored IndARC multi-sensor underwater observatory.",
+      "Captured seasonal transitions in Arctic marine stratification.",
+      "Uncovered linkages between Kongsfjorden warm pulses and monsoon variability."
+    ],
+    "category": "arctic"
+  },
+  {
+    "id": "arc-winter",
+    "number": 16,
+    "title": "First Indian Arctic Winter Expedition (Year-Round Presence)",
+    "season": "December 2023 - March 2024",
+    "leader": "Dr. Athulya R & NCPOR Polar Team",
+    "vessel": "Air transport to Svalbard / Snorre facilities",
+    "departure": "December 19, 2023",
+    "landing": "Ny-Ålesund, Svalbard",
+    "crew_size": 4,
+    "summary": "Historic milestone when India flagged off its first-ever winter scientific expedition to the Arctic. Indian researchers lived and operated out of Himadri throughout the continuous four-month Arctic polar night, gathering vital wintertime climate data when temperatures drop below -30°C.",
+    "key_achievements": [
+      "Transitioned Indian Arctic research from seasonal (summer) to permanent year-round.",
+      "Gathered unprecedented winter aerosol optical depths and auroral ionospheric soundings.",
+      "Monitored sea ice formation in Kongsfjorden during the dark polar night."
+    ],
+    "category": "arctic"
+  },
+  {
+    "id": "so-11",
+    "number": 11,
+    "title": "Eleventh Indian Southern Ocean Expedition (ISOE-11)",
+    "season": "January - March 2020",
+    "leader": "Dr. Sabu P. (NCPOR)",
+    "vessel": "SA Agulhas / Dedicated Research Vessel",
+    "departure": "January 25, 2020 from Port Louis, Mauritius",
+    "landing": "Prydz Bay & Southern Ocean Transect to 69°S",
+    "crew_size": 30,
+    "summary": "A 60-day deep oceanographic voyage covering 10,000 km across the Subtropical, Subantarctic, and Polar Fronts to study Southern Ocean biogeochemistry, trace metal cycling, and the biological carbon pump.",
+    "key_achievements": [
+      "Sampled 65 hydrographic CTD stations down to 5,000 meters depth.",
+      "Quantified iron limitation and Southern Ocean CO2 sequestration capacity.",
+      "Retrieved sediment cores for paleoceanographic reconstruction."
+    ],
+    "category": "antarctic"
+  }
+]

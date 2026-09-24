@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryoVerse — National Polar Science Portal of India</title>
+  <meta name="description" content="Comprehensive portal for India's polar research across the Arctic, Antarctic, and Himalayan Third Pole with interactive map, CryoLearn, CryoTeach, CryoResearch, and CryoBot AI guide.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Chart.js for Telemetry & Climate Graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Canvas Confetti for Gamified Badges -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Ambient subtle background aurora -->
+  <div class="aurora-bg"></div>
+
+  <div class="app-container">
+    <!-- ====================================================================
+         Top Navigation Bar
+         ==================================================================== -->
+    <header class="navbar">
+      <div class="nav-brand" onclick="window.CryoVerse.switchLayer('map')">
+        <div class="brand-icon">❄️</div>
+        <div class="brand-text">
+          <span class="brand-title">CryoVerse</span>
+          <span class="brand-subtitle">India's Polar Science Portal • NCPOR / MoES</span>
+        </div>
+      </div>
+
+      <!-- Specialized Layer Navigation -->
+      <nav class="nav-layers">
+        <button class="layer-btn active" data-layer="map">
+          <span>🗺️</span> Polar Map & Stations
+        </button>
+        <button class="layer-btn" data-layer="cryolearn">
+          <span>🎓</span> CryoLearn <small style="opacity:0.7;">(Students)</small>
+        </button>
+        <button class="layer-btn" data-layer="cryoteach">
+          <span>🍎</span> CryoTeach <small style="opacity:0.7;">(Teachers)</small>
+        </button>
+        <button class="layer-btn" data-layer="cryoresearch">
+          <span>🔬</span> CryoResearch <small style="opacity:0.7;">(Scientists)</small>
+        </button>
+        <button class="layer-btn" data-layer="expeditions">
+          <span>📜</span> Expeditions Archive
+        </button>
+      </nav>
+
+      <!-- Utilities & Clocks -->
+      <div class="nav-actions">
+        <div class="polar-clock" id="polar-clocks-display">
+          <span>Loading polar station clocks...</span>
+        </div>
+
+        <button class="util-btn" id="btn-polar-sound" title="Toggle Ambient Polar Wind Audio">
+          ❄️
+        </button>
+
+        <button class="ai-launch-btn" onclick="window.CryoBot.open()">
+          <span>🤖</span> Ask CryoBot
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         Hero Banner & Real-time Key Statistics
+         ==================================================================== -->
+    <section class="hero-banner">
+      <div class="hero-header">
+        <div class="hero-title-group">
+          <h1>India's Frozen Frontiers: <span style="background:linear-gradient(90deg,#38bdf8,#2dd4bf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">CryoVerse</span></h1>
+          <p>The definitive polar science hub for India's Arctic, Antarctic, and Himalayan expeditions. Investigating planetary climate change, ice sheets, and monsoon teleconnections.</p>
+        </div>
+
+        <!-- Global Search Input -->
+        <div style="position:relative;min-width:280px;">
+          <input type="text" id="global-search-input" placeholder="Search stations, ice cores, datasets..." style="width:100%;background:rgba(15,23,42,0.8);border:1px solid var(--glass-border);padding:0.6rem 1rem;border-radius:999px;color:#fff;font-size:0.85rem;outline:none;">
+          <span style="position:absolute;right:14px;top:9px;color:#94a3b8;font-size:0.85rem;">🔍</span>
+        </div>
+      </div>
+
+      <!-- Real-Time Metrics Strip -->
+      <div class="hero-stats-row">
+        <div class="stat-pill">
+          <span class="stat-num">44+</span>
+          <span class="stat-label">Antarctic Expeditions</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">17+</span>
+          <span class="stat-label">Arctic Campaigns</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">3</span>
+          <span class="stat-label">Permanent Outposts</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">192 m</span>
+          <span class="stat-label">IndARC Subsea Mooring</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">4,080 m</span>
+          <span class="stat-label">Himansh Himalayan Altitude</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">-89.2°C</span>
+          <span class="stat-label">Coldest Polar Record</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 1: Interactive Polar Map & Station Command Center
+         ==================================================================== -->
+    <main id="section-map" class="layer-section active">
+      <div class="map-view-container">
+        <!-- Region controls & station quick selector -->
+        <div class="map-controls-bar">
+          <div class="region-toggles">
+            <button class="region-btn active" data-region="all" onclick="window.CryoMap.setRegionView('all')">🌐 Global Polar View</button>
+            <button class="region-btn" data-region="arctic" onclick="window.CryoMap.setRegionView('arctic')">❄️ Arctic (Svalbard 79°N)</button>
+            <button class="region-btn" data-region="antarctic" onclick="window.CryoMap.setRegionView('antarctic')">🐧 Antarctica (70°S)</button>
+            <button class="region-btn" data-region="himalayas" onclick="window.CryoMap.setRegionView('himalayas')">🏔️ Himalayas (Third Pole)</button>
+          </div>
+
+          <div class="station-chips-row" id="station-chips-container">
+            <!-- Dynamically populated station quick chips -->
+          </div>
+        </div>
+
+        <!-- The Leaflet Map Canvas Frame -->
+        <div class="map-canvas-frame">
+          <div id="polar-map"></div>
+
+          <!-- Overlay Legend -->
+          <div class="map-legend-overlay">
+            <div class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Active Operational Station</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span> Historic Site (HSM-44)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#818cf8;"></span> Under Construction (Maitri-II)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span> Subsea Mooring / High Altitude</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;font-size:0.8rem;color:#94a3b8;">
+          <span>💡 <em>Click any polar marker to inspect past, present, and future scientific roadmaps, live telemetry, and sensor streams.</em></span>
+          <span>Powered by National Centre for Polar and Ocean Research (NCPOR), Goa</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         Station Research Dossier Modal / Side Panel
+         ==================================================================== -->
+    <aside id="station-dossier-panel" class="dossier-panel">
+      <div class="dossier-header">
+        <button class="dossier-close-btn" onclick="window.CryoMap.closeStationDossier()">&times;</button>
+        <div class="dossier-title-row">
+          <h2 id="dossier-title" style="font-size:1.35rem;color:#fff;">Station Title</h2>
+          <span id="dossier-status" class="dossier-badge" style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;">Operational</span>
+        </div>
+        <div class="dossier-meta">
+          <span id="dossier-category" style="color:#38bdf8;font-weight:600;">Category</span>
+          <span id="dossier-coords">Coords</span>
+        </div>
+        <p id="dossier-tagline" style="font-size:0.825rem;color:#cbd5e1;margin-top:0.4rem;font-style:italic;">Tagline</p>
+      </div>
+
+      <!-- Dossier Tabs -->
+      <nav class="dossier-tabs">
+        <button class="dossier-tab-btn active" data-tab="overview">📊 Overview & Live Telemetry</button>
+        <button class="dossier-tab-btn" data-tab="past">📜 Past Researches</button>
+        <button class="dossier-tab-btn" data-tab="present">⚡ Present Researches</button>
+        <button class="dossier-tab-btn" data-tab="future">🚀 Future Roadmaps</button>
+        <button class="dossier-tab-btn" data-tab="process">🔬 Process & Methodology</button>
+      </nav>
+
+      <!-- Dossier Dynamic Content -->
+      <div id="dossier-tab-body" class="dossier-content">
+        <!-- Rendered by map.js switchDossierTab -->
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         SECTION 2: CryoLearn (For Students)
+         ==================================================================== -->
+    <section id="section-cryolearn" class="layer-section">
+      <div class="layer-indicator-strip learn-theme">
+        <span>🎓 <strong>CryoLearn: Student Interactive Discovery Hub</strong></span>
+        <span>Interactive Paleoclimate Simulation • Quizzes • Badge System • Polar Wildlife</span>
+      </div>
+
+      <!-- Badge Shelf -->
+      <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1rem 1.5rem;border-radius:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h3 style="font-size:1rem;color:#38bdf8;">Explorer Badges Earned</h3>
+          <p style="font-size:0.8rem;color:#94a3b8;">Complete simulations and quizzes to unlock official polar explorer ranks!</p>
+        </div>
+        <div class="badge-shelf">
+          <div class="badge-item unlocked" id="badge-novice"><span>🥉</span> Polar Rookie</div>
+          <div class="badge-item" id="badge-scout"><span>🥈</span> Frost Navigator</div>
+          <div class="badge-item" id="badge-glaciologist"><span>🥇</span> Master Glaciologist</div>
+        </div>
+      </div>
+
+      <div class="feature-grid-3">
+        <!-- Feature 1: Ice Core Paleoclimate Machine -->
+        <div class="glass-card">
+          <span class="card-badge" style="background:rgba(56,189,248,0.2);color:#38bdf8;">Interactive Machine</span>
+          <h3 class="card-title">Ice Core Paleoclimate Simulator</h3>
+          <p class="card-desc">Slide down into the Antarctic ice cap to sample trapped atmospheric air bubbles up to 800,000 years in the past!</p>
+
+          <div class="ice-core-box">
+            <div class="ice-core-slider-row">
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+                <span style="color:#94a3b8;">Ice Core Drilling Depth:</span>
+                <span id="ice-depth-val" style="color:#38bdf8;font-weight:700;font-family:var(--font-mono);">10 meters</span>
+              </div>
+              <input type="range" id="ice-depth-slider" class="depth-slider" min="0" max="3200" step="10" value="10">
+            </div>
+
+            <!-- Dynamic Cylinder Visual -->
+            <div class="ice-core-cylinder-visual" id="ice-cylinder-visual">
+              <span>🫧 Trapped Ancient Air Bubbles</span>
+            </div>
+
+            <!-- Readouts -->
+            <div class="ice-core-readout">
+              <div>
+                <div style="font-size:0.7rem;color:#94a3b8;">Estimated Age</div>
+                <div id="ice-age-val" style="font-size:0.9rem;font-weight:700;color:#f8fafc;font-family:var(--font-mono);">Recent</div>
+              </div>
+              <div>
+                <div style="font-size:0.7rem;color:#94a3b8;">Atmospheric CO₂</div>
+                <div id="ice-co2-val" style="font-size:0.9rem;font-weight:700;color:#22d3ee;font-family:var(--font-mono);">424 ppm</div>
+              </div>
+              <div>
+                <div style="font-size:0.7rem;color:#94a3b8;">Temp Anomaly</div>
+                <div id="ice-temp-val" style="font-size:0.9rem;font-weight:700;color:#fbbf24;font-family:var(--font-mono);">+1.3°C</div>
+              </div>
+            </div>
+
+            <div style="background:rgba(6,13,23,0.6);padding:0.75rem;border-radius:6px;font-size:0.78rem;line-height:1.4;">
+              <span id="ice-era-val" style="color:#818cf8;font-weight:700;">Anthropocene:</span>
+              <span id="ice-note-val" style="color:#cbd5e1;">Modern industrial era; atmospheric carbon has spiked to unprecedented peaks.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 2: Polar Science & Survival Quiz -->
+        <div class="glass-card">
+          <span class="card-badge" style="background:rgba(52,211,153,0.2);color:#34d399;">Gamified Quiz</span>
+          <h3 class="card-title">Polar Science & Survival Challenge</h3>
+          <p class="card-desc">Test your polar knowledge, earn badges, and prove your readiness for an Antarctic expedition!</p>
+
+          <div class="quiz-container" id="quiz-question-box">
+            <!-- Dynamically populated by cryolearn.js -->
+          </div>
+        </div>
+
+        <!-- Feature 3: Day in the Life of a Polar Scientist -->
+        <div class="glass-card">
+          <span class="card-badge" style="background:rgba(251,191,36,0.2);color:#fbbf24;">Expedition Life</span>
+          <h3 class="card-title">Day in the Life of a Polar Scientist</h3>
+          <p class="card-desc">How Indian scientists survive and conduct research during -40°C blizzards and 4-month polar nights.</p>
+
+          <div style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.825rem;">
+            <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:0.75rem;border-radius:8px;">
+              <strong style="color:#38bdf8;">🧥 4-Layer Extreme Gear:</strong>
+              <p style="color:#cbd5e1;margin-top:0.2rem;">Thermal polypropylene base layer, fleece insulating layer, windproof Gore-Tex bibs, and 800-fill down parkas with Mukluk extreme cold weather boots.</p>
+            </div>
+            <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:0.75rem;border-radius:8px;">
+              <strong style="color:#fbbf24;">🥫 High-Calorie Polar Nutrition:</strong>
+              <p style="color:#cbd5e1;margin-top:0.2rem;">Scientists burn over 4,500 kcal/day just maintaining core body temperature. Diets include Indian comfort foods like ghee-rich khichdi, canned dal, and freeze-dried dry fruits.</p>
+            </div>
+            <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:0.75rem;border-radius:8px;">
+              <strong style="color:#f43f5e;">⚠️ Blizzard Lifelines:</strong>
+              <p style="color:#cbd5e1;margin-top:0.2rem;">During zero-visibility 'Condition-1' whiteouts, stepping outside requires clipping onto steel lifelines strung between station living modules and outer laboratories.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wildlife & Extremophiles Section -->
+      <div style="margin-top:2.5rem;">
+        <h3 style="font-size:1.3rem;color:#f8fafc;margin-bottom:0.4rem;">🐾 Polar Wildlife & Extremophile Biology</h3>
+        <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:1.25rem;">Meet the resilient organisms surviving in Earth's harshest cryospheric ecosystems.</p>
+        <div class="feature-grid-3" id="wildlife-grid">
+          <!-- Populated by cryolearn.js -->
+        </div>
+      </div>
+
+      <!-- Student Career Navigator -->
+      <div style="margin-top:2.5rem;background:rgba(15,23,42,0.7);border:1px solid var(--glass-border);border-radius:14px;padding:1.5rem;">
+        <h3 style="font-size:1.25rem;color:#38bdf8;margin-bottom:0.5rem;">🧭 Student Career Navigator: How to Join India's Polar Program</h3>
+        <p style="color:#94a3b8;font-size:0.875rem;margin-bottom:1.25rem;">Step-by-step roadmap for Indian students aspiring to conduct research in Antarctica or the Arctic:</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1rem;">
+          <div style="background:rgba(6,13,23,0.6);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+            <div style="font-family:var(--font-mono);color:#38bdf8;font-weight:700;font-size:1.2rem;margin-bottom:0.3rem;">Step 01</div>
+            <h4 style="font-size:0.9rem;color:#fff;">Higher Secondary STEM</h4>
+            <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">Focus on Physics, Chemistry, Mathematics, and Biology; build passion for Earth sciences and climate systems.</p>
+          </div>
+          <div style="background:rgba(6,13,23,0.6);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+            <div style="font-family:var(--font-mono);color:#38bdf8;font-weight:700;font-size:1.2rem;margin-bottom:0.3rem;">Step 02</div>
+            <h4 style="font-size:0.9rem;color:#fff;">B.Sc / B.Tech Degree</h4>
+            <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">Degrees in Geology, Geophysics, Oceanography, Atmospheric Sciences, or Environmental Engineering from premier Indian universities.</p>
+          </div>
+          <div style="background:rgba(6,13,23,0.6);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+            <div style="font-family:var(--font-mono);color:#38bdf8;font-weight:700;font-size:1.2rem;margin-bottom:0.3rem;">Step 03</div>
+            <h4 style="font-size:0.9rem;color:#fff;">CSIR-UGC NET & GATE</h4>
+            <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">Qualify for Junior Research Fellowship (JRF) in Earth, Atmospheric, Ocean and Planetary Sciences.</p>
+          </div>
+          <div style="background:rgba(6,13,23,0.6);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+            <div style="font-family:var(--font-mono);color:#38bdf8;font-weight:700;font-size:1.2rem;margin-bottom:0.3rem;">Step 04</div>
+            <h4 style="font-size:0.9rem;color:#fff;">NCPOR Goa Internship</h4>
+            <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">Apply for M.Sc/Ph.D dissertation projects at NCPOR working with polar sediment/ice cores and satellite telemetry.</p>
+          </div>
+          <div style="background:rgba(6,13,23,0.6);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+            <div style="font-family:var(--font-mono);color:#34d399;font-weight:700;font-size:1.2rem;margin-bottom:0.3rem;">Step 05</div>
+            <h4 style="font-size:0.9rem;color:#fff;">AIIMS & ITBP Auli</h4>
+            <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">Pass rigorous Class-I polar medicals at AIIMS New Delhi and mountain/snow survival acclimatization with the Indo-Tibetan Border Police!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: CryoTeach (For Teachers & Educators)
+         ==================================================================== -->
+    <section id="section-cryoteach" class="layer-section">
+      <div class="layer-indicator-strip teach-theme">
+        <span>🍎 <strong>CryoTeach: Educator & STEM Curriculum Suite</strong></span>
+        <span>Curriculum-Aligned Lesson Plans • Interactive Albedo Lab • Classroom Experiments • Worksheets</span>
+      </div>
+
+      <!-- Feature 1: Interactive Albedo Lab Sandbox -->
+      <div class="glass-card" style="margin-bottom:2rem;">
+        <span class="card-badge" style="background:rgba(52,211,153,0.2);color:#34d399;">Interactive Classroom Sandbox</span>
+        <h3 class="card-title">Interactive Planetary Albedo & Climate Feedback Simulator</h3>
+        <p class="card-desc">Demonstrate in real-time to your students how diminishing polar ice cover accelerates heat absorption and triggers a runaway warming feedback loop.</p>
+
+        <div class="albedo-sim-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;">
+            <span>Global Polar Ice / Snow Coverage: <strong id="albedo-ice-val" style="color:#22d3ee;font-family:var(--font-mono);">65%</strong></span>
+            <span style="color:#94a3b8;font-size:0.8rem;">Drag slider to modify ice sheet cover:</span>
+          </div>
+          <input type="range" id="albedo-ice-slider" class="depth-slider" min="5" max="95" step="1" value="65">
+
+          <!-- Split Visual Display -->
+          <div class="albedo-visual-display">
+            <div class="albedo-ice-side" id="albedo-ice-side" style="width:65%;">Reflective Ice/Snow 65%</div>
+            <div class="albedo-ocean-side" id="albedo-ocean-side" style="width:35%;">Dark Open Ocean 35%</div>
+          </div>
+
+          <!-- Stats readout -->
+          <div class="albedo-stats-row">
+            <div style="background:rgba(6,13,23,0.7);padding:0.75rem;border-radius:6px;">
+              <div style="font-size:0.75rem;color:#94a3b8;">Average Albedo</div>
+              <div id="albedo-score-val" style="font-size:1.2rem;font-weight:800;color:#22d3ee;font-family:var(--font-mono);">0.57</div>
+            </div>
+            <div style="background:rgba(6,13,23,0.7);padding:0.75rem;border-radius:6px;">
+              <div style="font-size:0.75rem;color:#94a3b8;">Solar Energy Absorbed</div>
+              <div id="albedo-solar-val" style="font-size:1.2rem;font-weight:800;color:#fbbf24;font-family:var(--font-mono);">146 W/m²</div>
+            </div>
+            <div style="background:rgba(6,13,23,0.7);padding:0.75rem;border-radius:6px;">
+              <div style="font-size:0.75rem;color:#94a3b8;">Equilibrium Temp Anomaly</div>
+              <div id="albedo-temp-impact" style="font-size:1.2rem;font-weight:800;color:#f43f5e;font-family:var(--font-mono);">-27.6 °C</div>
+            </div>
+          </div>
+
+          <div id="albedo-feedback-note" style="background:rgba(6,13,23,0.6);padding:0.85rem;border-radius:6px;font-size:0.85rem;line-height:1.5;">
+            Dynamic climate feedback note...
+          </div>
+        </div>
+      </div>
+
+      <!-- Curriculum Modules Section -->
+      <div style="margin-bottom:2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+          <div>
+            <h3 style="font-size:1.25rem;color:#f8fafc;">Curriculum-Aligned Lesson Plans</h3>
+            <p style="font-size:0.85rem;color:#94a3b8;">Designed for CBSE, ICSE, NCERT, and International STEM standards.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="region-btn curr-level-btn" data-level="middle-school" onclick="window.CryoTeach.renderCurriculumTabs('middle-school')">Classes 6 - 8 (Middle)</button>
+            <button class="region-btn curr-level-btn active" data-level="high-school" onclick="window.CryoTeach.renderCurriculumTabs('high-school')">Classes 9 - 12 (Secondary)</button>
+            <button class="region-btn curr-level-btn" data-level="undergrad" onclick="window.CryoTeach.renderCurriculumTabs('undergrad')">College / University</button>
+          </div>
+        </div>
+
+        <div id="curriculum-modules-container">
+          <!-- Populated by cryoteach.js -->
+        </div>
+      </div>
+
+      <!-- Hands-on Classroom Laboratory Guides -->
+      <div>
+        <h3 style="font-size:1.25rem;color:#f8fafc;margin-bottom:0.4rem;">🧪 Hands-on Classroom Lab Experiments</h3>
+        <p style="font-size:0.85rem;color:#94a3b8;margin-bottom:1.25rem;">Simple, safe, and powerful scientific demonstrations using everyday materials.</p>
+        <div class="feature-grid-3" id="experiments-container">
+          <!-- Populated by cryoteach.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: CryoResearch (For Scientists & Researchers)
+         ==================================================================== -->
+    <section id="section-cryoresearch" class="layer-section">
+      <div class="layer-indicator-strip research-theme">
+        <span>🔬 <strong>CryoResearch: Scientific Data & Expedition Gateway</strong></span>
+        <span>Open Polar Datasets • CSV Exports • Proposal Applications • Madrid Protocol Compliance</span>
+      </div>
+
+      <!-- Open Datasets Explorer -->
+      <div class="glass-card" style="margin-bottom:2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+          <div>
+            <h3 class="card-title">National Polar Data Centre (NPDC) Datasets Explorer</h3>
+            <p class="card-desc">Query, filter, and export verified scientific data streams from Himadri, Maitri, Bharati, IndARC, and Himansh.</p>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="dataset-filter-bar">
+          <select id="dataset-station-filter" class="filter-select">
+            <option value="all">All Stations & Observatories</option>
+            <option value="himadri">Himadri (Arctic Ny-Ålesund)</option>
+            <option value="maitri">Maitri (Antarctica Schirmacher)</option>
+            <option value="bharati">Bharati (Antarctica Larsemann)</option>
+            <option value="indarc">IndARC (Arctic Mooring 192m)</option>
+            <option value="himansh">Himansh (Himalayan Third Pole)</option>
+          </select>
+
+          <select id="dataset-category-filter" class="filter-select">
+            <option value="all">All Scientific Domains</option>
+            <option value="Atmospheric Sciences">Atmospheric Sciences</option>
+            <option value="Atmospheric & Space Sciences">Atmospheric & Space Sciences</option>
+            <option value="Polar Meteorology & Climate">Polar Meteorology & Climate</option>
+            <option value="Polar Oceanography">Polar Oceanography</option>
+            <option value="Glaciology & Cryosphere">Glaciology & Cryosphere</option>
+          </select>
+        </div>
+
+        <!-- Datasets Table -->
+        <div class="data-table-container">
+          <table class="research-table">
+            <thead>
+              <tr>
+                <th>Dataset & Station</th>
+                <th>Category</th>
+                <th>Key Parameters</th>
+                <th>Temporal Coverage</th>
+                <th>Access License</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="datasets-table-body">
+              <!-- Populated by cryoresearch.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NCPOR Proposal Application & Expedition Guide -->
+      <div class="feature-grid-3">
+        <div class="glass-card">
+          <span class="card-badge" style="background:rgba(251,191,36,0.2);color:#fbbf24;">Application Gateway</span>
+          <h3 class="card-title">NCPOR Expedition Proposal Guide</h3>
+          <p class="card-desc">How Indian and international researchers can apply for scientific berths on upcoming expeditions:</p>
+
+          <ol style="margin-left:1.25rem;font-size:0.825rem;color:#cbd5e1;line-height:1.6;">
+            <li><strong>Annual Call for Proposals:</strong> MoES/NCPOR releases the call every April-May for the upcoming Antarctic summer/winter seasons.</li>
+            <li><strong>Scientific Merit Screening:</strong> Assessed by National Committees of Polar Experts based on originality and feasibility.</li>
+            <li><strong>Logistics Feasibility:</strong> Cargo weights, hazardous chemicals, and specialized instrument power needs are vetted.</li>
+            <li><strong>Medical Fitness (AIIMS New Delhi):</strong> Candidates undergo rigorous Class-I polar medical examinations.</li>
+            <li><strong>Snow Acclimatization Training:</strong> Mandatory 2-week survival training with Indo-Tibetan Border Police (ITBP) in Auli.</li>
+          </ol>
+        </div>
+
+        <div class="glass-card">
+          <span class="card-badge" style="background:rgba(52,211,153,0.2);color:#34d399;">Legal & Environmental</span>
+          <h3 class="card-title">Madrid Protocol & Antarctic Act 2022</h3>
+          <p class="card-desc">Regulatory and environmental obligations for all Indian polar researchers:</p>
+
+          <ul style="margin-left:1.25rem;font-size:0.825rem;color:#cbd5e1;line-height:1.6;">
+            <li><strong>The Indian Antarctic Act 2022:</strong> Landmark legislation passed by Parliament extending Indian legal jurisdiction to Antarctic facilities and prohibiting commercial mining and military activities.</li>
+            <li><strong>Comprehensive Environmental Evaluation (CEE):</strong> All scientific projects must submit a prior environmental impact assessment under the Madrid Protocol.</li>
+            <li><strong>Zero-Waste Policy:</strong> All non-biodegradable waste, chemicals, and greywater residues must be containerized and brought back to India or South Africa.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card">
+          <span class="card-badge" style="background:rgba(56,189,248,0.2);color:#38bdf8;">Laboratory Infrastructure</span>
+          <h3 class="card-title">Goa Ice Core Lab & Cold Storage</h3>
+          <p class="card-desc">National repository preserving Earth's ancient climate archives:</p>
+
+          <ul style="margin-left:1.25rem;font-size:0.825rem;color:#cbd5e1;line-height:1.6;">
+            <li><strong>-20°C and -50°C Freezers:</strong> Houses over 3,000 meters of pristine ice cores drilled from coastal and plateau Antarctica and the Himalayas.</li>
+            <li><strong>Class-100 Cleanrooms:</strong> Equipped with trace element mass spectrometers (ICP-MS) and ion chromatographs for ultra-low concentration analysis.</li>
+            <li><strong>Sub-sampling Bandsaw:</strong> Continuous ice melting and gas extraction lines operating in sub-zero cleanroom environments.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: Indian Polar Expeditions Archive (1981 - Present)
+         ==================================================================== -->
+    <section id="section-expeditions" class="layer-section">
+      <div class="layer-indicator-strip">
+        <span>📜 <strong>Chronicle of Indian Polar Expeditions (1981 - Present)</strong></span>
+        <span>Operation Gangotri • Dakshin Gangotri • Maitri • Bharati • Arctic Campaigns • South Pole Traverse</span>
+      </div>
+
+      <div style="max-width:1000px;margin:0 auto;" id="expeditions-timeline-list">
+        <!-- Populated by app.js loadExpeditionsTimeline -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CryoBot AI Assistant Floating Drawer & Interface
+         ==================================================================== -->
+    <div id="cryobot-drawer" class="chatbot-drawer">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-avatar">❄️</div>
+          <div>
+            <h3 style="font-size:1rem;color:#fff;margin:0;">CryoBot</h3>
+            <span style="font-size:0.7rem;color:#38bdf8;">Polar AI Guide & Map Pilot</span>
+          </div>
+        </div>
+        <button class="dossier-close-btn" style="position:static;" onclick="window.CryoBot.close()">&times;</button>
+      </div>
+
+      <!-- Persona quick switch strip -->
+      <div class="chat-persona-pills">
+        <span style="font-size:0.7rem;color:#94a3b8;align-self:center;">Mode:</span>
+        <button class="persona-pill-btn active" data-persona="general">General</button>
+        <button class="persona-pill-btn" data-persona="student">Student 🎓</button>
+        <button class="persona-pill-btn" data-persona="teacher">Teacher 🍎</button>
+        <button class="persona-pill-btn" data-persona="researcher">Researcher 🔬</button>
+      </div>
+
+      <!-- Chat message bubbles -->
+      <div class="chat-messages" id="chat-messages-container">
+        <!-- Rendered by chatbot.js -->
+      </div>
+
+      <!-- Suggested prompts row -->
+      <div class="chat-suggestions" id="chat-suggestions-container">
+        <!-- Rendered by chatbot.js -->
+      </div>
+
+      <!-- Input bar -->
+      <div class="chat-input-bar">
+        <input type="text" id="chat-user-input" class="chat-input" placeholder="Ask about stations, past/future research, datasets...">
+        <button id="chat-send-btn" class="chat-send-btn">Send</button>
+      </div>
+    </div>
+
+    <!-- Floating AI Launcher Trigger -->
+    <div class="chat-floating-btn" onclick="window.CryoBot.toggle()" title="Open CryoBot Polar AI Guide">
+      🤖
+    </div>
+
+    <!-- Footer -->
+    <footer class="portal-footer">
+      <p style="margin-bottom:0.5rem;"><strong>CryoVerse</strong> — Polar Science Portal for India's Arctic, Antarctic, and Himalayan Research</p>
+      <p style="font-size:0.78rem;color:#64748b;">
+        Operating in alignment with the National Centre for Polar and Ocean Research (NCPOR), Ministry of Earth Sciences (MoES), Government of India, and the Antarctic Treaty System.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Fallback Station Data Script (in case offline/standalone without server) -->
+  <script>
+    window.FALLBACK_STATIONS = [
+      {
+        "id": "himadri",
+        "name": "Himadri Research Station",
+        "region": "arctic",
+        "category": "Permanent Arctic Station",
+        "coordinates": [78.9236, 11.9281],
+        "elevation": "12 m",
+        "established": 2008,
+        "status": "Operational (Year-Round)",
+        "location": "Ny-Ålesund, Svalbard, Norway (78°55′N)",
+        "tagline": "India's Gateway to the Northern Cryosphere & Arctic Amplification",
+        "overview": "Inaugurated on July 1, 2008, Himadri is India's dedicated Arctic research station located in the international science settlement of Ny-Ålesund in Svalbard.",
+        "telemetry_data": { "current_temp": -9.4, "wind_speed": 22.8, "humidity": 78, "pressure": 1008.2, "uv_index": 0.4, "ozone": 348, "solar_radiation": 42.1 }
+      },
+      {
+        "id": "bharati",
+        "name": "Bharati Research Station",
+        "region": "antarctic",
+        "category": "State-of-the-Art Antarctic Base",
+        "coordinates": [-69.4078, 76.1872],
+        "elevation": "35 m",
+        "established": 2012,
+        "status": "Operational (Year-Round)",
+        "location": "Larsemann Hills, East Antarctica (69°24′S)",
+        "tagline": "India's Modern Architectural & Scientific Marvel in East Antarctica",
+        "overview": "Commissioned in 2012, Bharati is built from 134 prefabricated shipping containers clad in an aerodynamic composite shell with an ISRO satellite ground station.",
+        "telemetry_data": { "current_temp": -18.2, "wind_speed": 44.5, "humidity": 62, "pressure": 986.4, "uv_index": 1.2, "ozone": 275, "solar_radiation": 18.5 }
+      },
+      {
+        "id": "maitri",
+        "name": "Maitri Research Station",
+        "region": "antarctic",
+        "category": "Permanent Inland Antarctic Station",
+        "coordinates": [-70.7658, 11.7358],
+        "elevation": "117 m",
+        "established": 1989,
+        "status": "Operational (Year-Round)",
+        "location": "Schirmacher Oasis, Queen Maud Land (70°46′S)",
+        "tagline": "The Workhorse of Indian Antarctic Science for over 35 Years",
+        "overview": "Established in 1989 on the rocky, ice-free plateau of the Schirmacher Oasis beside Lake Priyadarshini.",
+        "telemetry_data": { "current_temp": -22.4, "wind_speed": 38.0, "humidity": 55, "pressure": 981.1, "uv_index": 0.8, "ozone": 268, "solar_radiation": 12.0 }
+      },
+      {
+        "id": "dakshin_gangotri",
+        "name": "Dakshin Gangotri (Historical)",
+        "region": "antarctic",
+        "category": "First Indian Antarctic Base",
+        "coordinates": [-70.0936, 12.0000],
+        "elevation": "Ice Shelf",
+        "established": 1983,
+        "status": "Decommissioned (Historic Site & Monument HSM-44)",
+        "location": "Princess Astrid Coast, Queen Maud Land",
+        "tagline": "The Historic Pioneer that Placed India on the Polar Map",
+        "overview": "Constructed in a 60-day summer sprint in 1983-84; now preserved as an internationally protected Historic Site (HSM-44).",
+        "telemetry_data": { "current_temp": -24.8, "wind_speed": 31.2, "humidity": 68, "pressure": 989.5, "uv_index": 0.5, "ozone": 270, "solar_radiation": 8.0 }
+      },
+      {
+        "id": "indarc",
+        "name": "IndARC Moored Observatory",
+        "region": "arctic",
+        "category": "Subsurface Ocean Mooring",
+        "coordinates": [78.9500, 12.0167],
+        "elevation": "-192 m underwater",
+        "established": 2014,
+        "status": "Operational (Subsea Profiling)",
+        "location": "Kongsfjorden, Svalbard, Arctic Ocean",
+        "tagline": "India's Underwater Eye in the High Arctic Fjord",
+        "overview": "Deployed in 2014 at a depth of 192 meters in Kongsfjorden fjord, gathering round-the-clock hydrographic data through the Arctic winter.",
+        "telemetry_data": { "current_temp": 1.4, "wind_speed": 16.5, "humidity": 85, "pressure": 1004.0, "uv_index": 0.1, "ozone": 340, "solar_radiation": 0.0 }
+      },
+      {
+        "id": "himansh",
+        "name": "Himansh Research Station",
+        "region": "himalayas",
+        "category": "Third Pole High-Altitude Cryosphere Base",
+        "coordinates": [32.4419, 77.6186],
+        "elevation": "4,080 m",
+        "established": 2016,
+        "status": "Operational (Third Pole Glaciology)",
+        "location": "Sutri Dhaka, Chandra Basin, Spiti Valley, Himachal Pradesh",
+        "tagline": "India's High-Altitude Sentinel on the Glaciers of the Third Pole",
+        "overview": "Established in 2016 at 4,080 meters elevation monitoring Western Himalayan glaciers that feed the Indus River system.",
+        "telemetry_data": { "current_temp": -4.2, "wind_speed": 14.2, "humidity": 48, "pressure": 628.0, "uv_index": 7.8, "ozone": 288, "solar_radiation": 780.0 }
+      },
+      {
+        "id": "maitri_2",
+        "name": "Maitri-II Next-Gen Station",
+        "region": "antarctic",
+        "category": "Next-Generation Antarctic Station",
+        "coordinates": [-70.7600, 11.7500],
+        "elevation": "125 m",
+        "established": 2029,
+        "status": "Under Active Engineering & Planning",
+        "location": "Schirmacher Oasis, Queen Maud Land",
+        "tagline": "India's Future Zero-Emission Antarctic Science Sanctuary",
+        "overview": "Approved by the Union Cabinet to replace Maitri, designed with zero-emission green architecture and automated cleanrooms for 90 summer scientists.",
+        "telemetry_data": { "current_temp": -21.0, "wind_speed": 34.0, "humidity": 58, "pressure": 982.0, "uv_index": 0.9, "ozone": 272, "solar_radiation": 15.0 }
+      }
+    ];
+  </script>
+
+  <!-- Application Scripts -->
+  <script src="js/map.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/cryolearn.js"></script>
+  <script src="js/cryoteach.js"></script>
+  <script src="js/cryoresearch.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+/**
+ * CryoVerse - Master Application Orchestrator
+ * Connects navigation layers (CryoLearn, CryoTeach, CryoResearch, Map, Expeditions),
+ * manages polar clocks, ambient polar audio synthesizer, and search index.
+ */
+
+window.CryoVerse = (function() {
+  let currentLayer = 'map'; // 'map', 'cryolearn', 'cryoteach', 'cryoresearch', 'expeditions'
+  let audioContext = null;
+  let noiseNode = null;
+  let filterNode = null;
+  let gainNode = null;
+  let isSoundActive = false;
+
+  async function init() {
+    console.log("Initializing CryoVerse Polar Portal...");
+
+    // Initialize sub-modules
+    if (window.CryoMap) window.CryoMap.init();
+    if (window.CryoBot) window.CryoBot.init();
+    if (window.CryoLearn) window.CryoLearn.init();
+    if (window.CryoTeach) window.CryoTeach.init();
+    if (window.CryoResearch) window.CryoResearch.init();
+
+    setupNavigationEvents();
+    setupClockUpdater();
+    setupSoundSynthesizer();
+    setupSearch();
+    await loadExpeditionsTimeline();
+  }
+
+  function setupNavigationEvents() {
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const layerKey = e.currentTarget.dataset.layer;
+        switchLayer(layerKey);
+      });
+    });
+  }
+
+  function switchLayer(layerKey) {
+    currentLayer = layerKey;
+
+    // Update buttons
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.classList.remove('active', 'active-learn', 'active-teach', 'active-research');
+      if (btn.dataset.layer === layerKey) {
+        if (layerKey === 'cryolearn') btn.classList.add('active', 'active-learn');
+        else if (layerKey === 'cryoteach') btn.classList.add('active', 'active-teach');
+        else if (layerKey === 'cryoresearch') btn.classList.add('active', 'active-research');
+        else btn.classList.add('active');
+      }
+    });
+
+    // Update section visibility
+    document.querySelectorAll('.layer-section').forEach(sec => {
+      sec.classList.remove('active');
+    });
+
+    const activeSec = document.getElementById(`section-${layerKey}`);
+    if (activeSec) {
+      activeSec.classList.add('active');
+      // Scroll smoothly to section
+      activeSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Inform chatbot persona if relevant
+    if (layerKey === 'cryolearn') window.CryoBot?.setPersona('student');
+    else if (layerKey === 'cryoteach') window.CryoBot?.setPersona('teacher');
+    else if (layerKey === 'cryoresearch') window.CryoBot?.setPersona('researcher');
+  }
+
+  function setupClockUpdater() {
+    function updateClocks() {
+      const now = new Date();
+      
+      // UTC time
+      const utcHours = String(now.getUTCHours()).padStart(2, '0');
+      const utcMins = String(now.getUTCMinutes()).padStart(2, '0');
+      const utcSecs = String(now.getUTCSeconds()).padStart(2, '0');
+      
+      // Ny-Ålesund (UTC+1 winter / UTC+2 summer)
+      const arcticHours = String((now.getUTCHours() + 2) % 24).padStart(2, '0');
+      
+      // Bharati & Maitri (Station time typically UTC+5)
+      const antarcticHours = String((now.getUTCHours() + 5) % 24).padStart(2, '0');
+
+      const clockEl = document.getElementById('polar-clocks-display');
+      if (clockEl) {
+        clockEl.innerHTML = `
+          <span>🌐 UTC: <strong>${utcHours}:${utcMins}:${utcSecs}</strong></span>
+          <span style="color:#38bdf8;">❄️ Arctic (Ny-Ålesund): <strong>${arcticHours}:${utcMins}</strong></span>
+          <span style="color:#2dd4bf;">🐧 Antarctic (Bharati): <strong>${antarcticHours}:${utcMins}</strong></span>
+        `;
+      }
+    }
+
+    updateClocks();
+    setInterval(updateClocks, 1000);
+  }
+
+  // Web Audio API: Ambient Polar Wind / Blizzard Synthesizer (No audio files needed!)
+  function setupSoundSynthesizer() {
+    const soundBtn = document.getElementById('btn-polar-sound');
+    if (!soundBtn) return;
+
+    soundBtn.addEventListener('click', () => {
+      if (!isSoundActive) {
+        startAmbientWind();
+        soundBtn.classList.add('active');
+        soundBtn.title = "Mute Ambient Polar Wind";
+      } else {
+        stopAmbientWind();
+        soundBtn.classList.remove('active');
+        soundBtn.title = "Enable Ambient Polar Wind";
+      }
+    });
+  }
+
+  function startAmbientWind() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioContext) audioContext = new AudioCtx();
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      // Generate 5 seconds of pink noise buffer
+      const bufferSize = audioContext.sampleRate * 5;
+      const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+        b6 = white * 0.115926;
+      }
+
+      noiseNode = audioContext.createBufferSource();
+      noiseNode.buffer = noiseBuffer;
+      noiseNode.loop = true;
+
+      // Resonant bandpass filter mimicking polar howling gusts
+      filterNode = audioContext.createBiquadFilter();
+      filterNode.type = 'bandpass';
+      filterNode.frequency.value = 320;
+      filterNode.Q.value = 3.0;
+
+      // Modulate filter frequency slowly with LFO
+      const lfo = audioContext.createOscillator();
+      const lfoGain = audioContext.createGain();
+      lfo.frequency.value = 0.15; // Slow breathing cycle
+      lfoGain.gain.value = 180;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filterNode.frequency);
+      lfo.start();
+
+      gainNode = audioContext.createGain();
+      gainNode.gain.setValueAtTime(0.01, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.18, audioContext.currentTime + 2.0);
+
+      noiseNode.connect(filterNode);
+      filterNode.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      noiseNode.start(0);
+      isSoundActive = true;
+    } catch (e) {
+      console.warn("Audio synthesis error:", e);
+    }
+  }
+
+  function stopAmbientWind() {
+    if (gainNode && audioContext) {
+      gainNode.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + 1.0);
+      setTimeout(() => {
+        if (noiseNode) {
+          try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {}
+        }
+        isSoundActive = false;
+      }, 1000);
+    } else {
+      isSoundActive = false;
+    }
+  }
+
+  async function loadExpeditionsTimeline() {
+    const container = document.getElementById('expeditions-timeline-list');
+    if (!container) return;
+
+    try {
+      const res = await fetch('/api/expeditions');
+      const expeditions = await res.json();
+
+      container.innerHTML = expeditions.map(exp => `
+        <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1.25rem;border-radius:10px;margin-bottom:1rem;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <span style="font-family:var(--font-mono);color:#38bdf8;font-size:0.75rem;font-weight:700;">${exp.season}</span>
+              <h4 style="font-size:1.1rem;color:#f8fafc;margin:0.2rem 0;">${exp.title}</h4>
+              <p style="font-size:0.8rem;color:#94a3b8;">Leader: <strong>${exp.leader}</strong> | Vessel: ${exp.vessel}</p>
+            </div>
+            <span style="background:rgba(34,211,238,0.15);color:#22d3ee;font-size:0.75rem;padding:0.25rem 0.65rem;border-radius:999px;font-weight:700;text-transform:uppercase;">${exp.category}</span>
+          </div>
+
+          <p style="font-size:0.85rem;color:#cbd5e1;margin-top:0.75rem;line-height:1.5;">${exp.summary}</p>
+
+          <div style="margin-top:0.75rem;">
+            <span style="font-size:0.75rem;color:#34d399;font-weight:700;text-transform:uppercase;">Major Accomplishments:</span>
+            <ul style="margin-left:1.25rem;font-size:0.8rem;color:#94a3b8;margin-top:0.25rem;">
+              ${exp.key_achievements.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      console.warn("Could not load expeditions list", e);
+    }
+  }
+
+  function setupSearch() {
+    const searchInput = document.getElementById('global-search-input');
+    if (!searchInput) return;
+
+    searchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const query = searchInput.value.trim().toLowerCase();
+        if (!query) return;
+
+        // Check if query matches station
+        const stations = ['himadri', 'bharati', 'maitri', 'dakshin gangotri', 'indarc', 'gruvebadet', 'himansh'];
+        const matched = stations.find(s => query.includes(s) || s.includes(query));
+
+        if (matched) {
+          switchLayer('map');
+          const id = matched.replace(' ', '_');
+          window.CryoMap?.flyToStation(id);
+        } else {
+          // Open CryoBot to answer
+          window.CryoBot?.open();
+          const chatIn = document.getElementById('chat-user-input');
+          if (chatIn) {
+            chatIn.value = query;
+            document.getElementById('chat-send-btn')?.click();
+          }
+        }
+      }
+    });
+  }
+
+  return {
+    init,
+    switchLayer
+  };
+})();
+
+// Auto-run when DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+  window.CryoVerse.init();
+});
