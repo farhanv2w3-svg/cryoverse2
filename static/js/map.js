@@ -21,15 +21,34 @@ window.CryoMap = (function() {
   async function init() {
     try {
       const res = await fetch('/api/stations');
-      stationsList = await res.json();
+      if (res.ok) {
+        stationsList = await res.json();
+      } else {
+        throw new Error('API non-200');
+      }
     } catch (e) {
       console.warn("Could not load stations from API, using fallback", e);
-      if (window.FALLBACK_STATIONS) stationsList = window.FALLBACK_STATIONS;
+      if (window.FALLBACK_STATIONS && window.FALLBACK_STATIONS.length > 0) {
+        stationsList = window.FALLBACK_STATIONS;
+      } else {
+        try {
+          const fallbackRes = await fetch('/data/stations.json');
+          stationsList = await fallbackRes.json();
+        } catch (err) {
+          console.error("Failed to load static stations fallback", err);
+        }
+      }
     }
 
     renderStationChips();
     setupMap();
     setupDossierEvents();
+
+    if (mapInstance) {
+      setTimeout(() => {
+        mapInstance.invalidateSize();
+      }, 300);
+    }
   }
 
   function setupMap() {
@@ -443,6 +462,12 @@ window.CryoMap = (function() {
         switchDossierTab(e.target.dataset.tab);
       });
     });
+  function refreshMapSize() {
+    if (mapInstance) {
+      setTimeout(() => {
+        mapInstance.invalidateSize();
+      }, 100);
+    }
   }
 
   return {
@@ -451,6 +476,7 @@ window.CryoMap = (function() {
     flyToStation,
     openStationDossier,
     closeStationDossier,
-    switchDossierTab
+    switchDossierTab,
+    refreshMapSize
   };
 })();

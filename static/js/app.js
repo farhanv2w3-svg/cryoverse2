@@ -65,6 +65,9 @@ window.CryoVerse = (function() {
     }
 
     // Inform chatbot persona if relevant
+    if (layerKey === 'map' && window.CryoMap?.refreshMapSize) {
+      window.CryoMap.refreshMapSize();
+    }
     if (layerKey === 'cryolearn') window.CryoBot?.setPersona('student');
     else if (layerKey === 'cryoteach') window.CryoBot?.setPersona('teacher');
     else if (layerKey === 'cryoresearch') window.CryoBot?.setPersona('researcher');
