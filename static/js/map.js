@@ -52,18 +52,46 @@ window.CryoMap = (function() {
       zoomControl: true
     });
 
-    // Dark cartographic tiles
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO | NCPOR MoES India',
+    // Base Tile Layers (Free & Open - No Paid API key required)
+    const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | NCPOR MoES India',
+      maxZoom: 19
+    });
+
+    const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community | NCPOR MoES India',
+      maxZoom: 18
+    });
+
+    const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | NCPOR MoES India',
       subdomains: 'abcd',
       maxZoom: 19
-    }).addTo(mapInstance);
+    });
+
+    const cartoVoyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | NCPOR MoES India',
+      subdomains: 'abcd',
+      maxZoom: 19
+    });
+
+    // Add default real map tiles (OpenStreetMap) to map
+    osmStandard.addTo(mapInstance);
+
+    // Layer selection control
+    const baseMaps = {
+      "🗺️ OpenStreetMap": osmStandard,
+      "🛰️ Esri Satellite": esriSatellite,
+      "🌙 Polar Dark": cartoDark,
+      "🌐 Carto Voyager": cartoVoyager
+    };
+    L.control.layers(baseMaps, null, { position: 'topright' }).addTo(mapInstance);
 
     // Add Station Markers
     stationsList.forEach(station => {
       const [lat, lon] = station.coordinates;
       const isHistorical = station.status && station.status.includes('Decommissioned');
-      const isFuture = station.status && station.status.includes('Planning');
+      const isFuture = station.status && (station.status.includes('Planning') || station.status.includes('Engineering') || station.status.includes('Construction'));
       
       let markerClass = 'polar-station-marker';
       let iconSymbol = '📍';
@@ -164,7 +192,7 @@ window.CryoMap = (function() {
     document.getElementById('dossier-title').textContent = station.name;
     document.getElementById('dossier-category').textContent = station.category;
     document.getElementById('dossier-status').textContent = station.status;
-    document.getElementById('dossier-coords').textContent = `${station.coordinates[0].toFixed(2)}°N, ${station.coordinates[1].toFixed(2)}°E | ${station.elevation}`;
+    document.getElementById('dossier-coords').textContent = `${Math.abs(station.coordinates[0]).toFixed(2)}°${station.coordinates[0] >= 0 ? 'N' : 'S'}, ${Math.abs(station.coordinates[1]).toFixed(2)}°${station.coordinates[1] >= 0 ? 'E' : 'W'} | ${station.elevation}`;
     document.getElementById('dossier-tagline').textContent = station.tagline;
 
     // Reset to Overview Tab

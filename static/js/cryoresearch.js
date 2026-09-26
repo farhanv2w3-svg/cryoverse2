@@ -19,9 +19,19 @@ window.CryoResearch = (function() {
   async function loadDatasets() {
     try {
       const res = await fetch('/api/datasets');
-      datasetsList = await res.json();
+      if (res.ok) {
+        datasetsList = await res.json();
+      } else {
+        throw new Error('API non-200');
+      }
     } catch (e) {
-      console.warn("Could not load datasets from API", e);
+      console.warn("Could not load datasets from API, using static fallback", e);
+      try {
+        const fallbackRes = await fetch('/data/datasets.json');
+        datasetsList = await fallbackRes.json();
+      } catch (err) {
+        console.error("Failed to load static datasets fallback", err);
+      }
     }
   }
 

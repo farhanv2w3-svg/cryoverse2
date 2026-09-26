@@ -193,9 +193,23 @@ window.CryoVerse = (function() {
     const container = document.getElementById('expeditions-timeline-list');
     if (!container) return;
 
+    let expeditions = [];
     try {
       const res = await fetch('/api/expeditions');
-      const expeditions = await res.json();
+      if (res.ok) {
+        expeditions = await res.json();
+      } else {
+        throw new Error('API non-200');
+      }
+    } catch (e) {
+      console.warn("Could not load expeditions from API, using static fallback", e);
+      try {
+        const fallbackRes = await fetch('/data/expeditions.json');
+        expeditions = await fallbackRes.json();
+      } catch (err) {
+        console.error("Failed to load static expeditions fallback", err);
+      }
+    }
 
       container.innerHTML = expeditions.map(exp => `
         <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1.25rem;border-radius:10px;margin-bottom:1rem;">
