@@ -462,6 +462,8 @@ window.CryoMap = (function() {
         switchDossierTab(e.target.dataset.tab);
       });
     });
+  }
+
   function refreshMapSize() {
     if (mapInstance) {
       setTimeout(() => {

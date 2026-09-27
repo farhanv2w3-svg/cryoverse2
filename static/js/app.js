@@ -214,6 +214,7 @@ window.CryoVerse = (function() {
       }
     }
 
+    try {
       container.innerHTML = expeditions.map(exp => `
         <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1.25rem;border-radius:10px;margin-bottom:1rem;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
@@ -236,7 +237,7 @@ window.CryoVerse = (function() {
         </div>
       `).join('');
     } catch (e) {
-      console.warn("Could not load expeditions list", e);
+      console.warn("Could not render expeditions list", e);
     }
   }
 
@@ -249,22 +250,83 @@ window.CryoVerse = (function() {
         const query = searchInput.value.trim().toLowerCase();
         if (!query) return;
 
-        // Check if query matches station
-        const stations = ['himadri', 'bharati', 'maitri', 'dakshin gangotri', 'indarc', 'gruvebadet', 'himansh'];
-        const matched = stations.find(s => query.includes(s) || s.includes(query));
+        // 1. Station matches
+        const stationMap = {
+          'himadri': 'himadri',
+          'bharati': 'bharati',
+          'maitri 2': 'maitri_2',
+          'maitri-ii': 'maitri_2',
+          'maitri ii': 'maitri_2',
+          'maitri': 'maitri',
+          'dakshin gangotri': 'dakshin_gangotri',
+          'gangotri': 'dakshin_gangotri',
+          'indarc': 'indarc',
+          'gruvebadet': 'gruvebadet',
+          'himansh': 'himansh',
+          'sagar kanya': 'orv_sagar_kanya'
+        };
 
-        if (matched) {
-          switchLayer('map');
-          const id = matched.replace(' ', '_');
-          window.CryoMap?.flyToStation(id);
-        } else {
-          // Open CryoBot to answer
-          window.CryoBot?.open();
-          const chatIn = document.getElementById('chat-user-input');
-          if (chatIn) {
-            chatIn.value = query;
-            document.getElementById('chat-send-btn')?.click();
+        let matchedStationId = null;
+        for (const [key, val] of Object.entries(stationMap)) {
+          if (query.includes(key) || key.includes(query)) {
+            matchedStationId = val;
+            break;
           }
+        }
+
+        if (matchedStationId) {
+          switchLayer('map');
+          window.CryoMap?.flyToStation(matchedStationId);
+          return;
+        }
+
+        // 2. Region matches
+        if (query.includes('arctic') || query.includes('svalbard') || query.includes('ny-alesund')) {
+          switchLayer('map');
+          window.CryoMap?.setRegionView('arctic');
+          return;
+        }
+        if (query.includes('antarctic') || query.includes('antarctica') || query.includes('schirmacher') || query.includes('larsemann')) {
+          switchLayer('map');
+          window.CryoMap?.setRegionView('antarctic');
+          return;
+        }
+        if (query.includes('himalaya') || query.includes('third pole') || query.includes('spiti')) {
+          switchLayer('map');
+          window.CryoMap?.setRegionView('himalayas');
+          return;
+        }
+
+        // 3. Research & Datasets
+        if (query.includes('dataset') || query.includes('csv') || query.includes('npdc') || query.includes('madrid') || query.includes('black carbon') || query.includes('katabatic') || query.includes('ozone')) {
+          switchLayer('cryoresearch');
+          return;
+        }
+
+        // 4. Education & Student features
+        if (query.includes('quiz') || query.includes('badge') || query.includes('ice core') || query.includes('wildlife') || query.includes('penguin') || query.includes('career') || query.includes('student')) {
+          switchLayer('cryolearn');
+          return;
+        }
+
+        // 5. Teacher & Lesson features
+        if (query.includes('albedo') || query.includes('experiment') || query.includes('lesson') || query.includes('teach') || query.includes('curriculum')) {
+          switchLayer('cryoteach');
+          return;
+        }
+
+        // 6. Expeditions & History
+        if (query.includes('expedition') || query.includes('timeline') || query.includes('history') || query.includes('leader') || query.includes('vessel')) {
+          switchLayer('expeditions');
+          return;
+        }
+
+        // 7. Fallback to CryoBot AI query
+        window.CryoBot?.open();
+        const chatIn = document.getElementById('chat-user-input');
+        if (chatIn) {
+          chatIn.value = query;
+          document.getElementById('chat-send-btn')?.click();
         }
       }
     });

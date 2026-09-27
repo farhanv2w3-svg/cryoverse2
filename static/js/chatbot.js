@@ -174,28 +174,72 @@ window.CryoBot = (function() {
     const lower = text.toLowerCase();
     let reply = "";
     let action = null;
+    let suggestions = [];
 
     if (lower.includes("himadri")) {
       action = { type: 'FLY_TO_STATION', stationId: 'himadri' };
-      reply = "📍 *Navigating map to **Himadri Station** in Ny-Ålesund, Svalbard (Arctic)!*\n\nHimadri was inaugurated on July 1, 2008. It serves as India's year-round scientific base in the Arctic, investigating Arctic amplification and its teleconnection with the Indian Monsoon.";
+      reply = "📍 *Navigating map to **Himadri Station** in Ny-Ålesund, Svalbard (79°N Arctic)!*\n\nHimadri was inaugurated on July 1, 2008. It serves as India's year-round scientific base in the Arctic, investigating aerosol optical depth, glacier mass balance, and Arctic teleconnections with the Indian Summer Monsoon.";
+      suggestions = ["Show IndARC Moored Observatory", "Gruvebadet Atmospheric Lab", "Download Himadri Datasets"];
     } else if (lower.includes("bharati")) {
       action = { type: 'FLY_TO_STATION', stationId: 'bharati' };
-      reply = "📍 *Navigating map to **Bharati Station** in Larsemann Hills, East Antarctica!*\n\nBharati is India's 3rd and most technologically advanced Antarctic base, commissioned in 2012 with 134 prefabricated shipping containers and an ISRO satellite ground station.";
+      reply = "📍 *Navigating map to **Bharati Station** in Larsemann Hills, East Antarctica (69°S)!*\n\nBharati is India's 3rd and most technologically advanced Antarctic base, commissioned in 2012 with 134 prefabricated shipping containers, heat-recovery HVAC, and an ISRO satellite data reception station.";
+      suggestions = ["Show Maitri-II Next-Gen Station", "What is the Madrid Protocol?", "Dakshin Gangotri History"];
+    } else if (lower.includes("maitri 2") || lower.includes("maitri ii") || lower.includes("maitri-ii") || lower.includes("new maitri")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'maitri_2' };
+      reply = "📍 *Navigating map to **Maitri-II Next-Generation Antarctic Station** site!*\n\nMaitri-II is India's upcoming environmentally sustainable zero-emission station scheduled for commissioning by 2029-2030 in East Antarctica to replace the aging Maitri complex.";
+      suggestions = ["Explore Current Maitri Station", "Read Indian Antarctic Act 2022", "Fly to Bharati"];
     } else if (lower.includes("maitri")) {
       action = { type: 'FLY_TO_STATION', stationId: 'maitri' };
-      reply = "📍 *Navigating map to **Maitri Station** in the Schirmacher Oasis!*\n\nOperating since 1989 beside Lake Priyadarshini, Maitri has served as the anchor for geomagnetism, ozone soundings, and human extreme physiology for over 35 years.";
-    } else if (lower.includes("indarc")) {
+      reply = "📍 *Navigating map to **Maitri Station** in Schirmacher Oasis, Antarctica (70°S)!*\n\nOperating since 1989 beside Lake Priyadarshini, Maitri has served as India's anchor for geomagnetism, meteorology, ozone soundings, and extremophile biology for over 35 years.";
+      suggestions = ["Show Bharati Station", "Maitri-II Plans", "Expedition History"];
+    } else if (lower.includes("dakshin gangotri") || lower.includes("gangotri")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'dakshin_gangotri' };
+      reply = "🏛️ *Navigating map to **Dakshin Gangotri** Historic Site (HSM-44)!*\n\nDakshin Gangotri was built in 1983-84 on the ice shelf as India's first permanent Antarctic base. Submerged under ice in 1990, it is designated as a protected Antarctic Historic Site and Monument under the Antarctic Treaty System.";
+      suggestions = ["Fly to Maitri Base", "Indian Expedition Timeline", "Polar Explorer Badges"];
+    } else if (lower.includes("indarc") || lower.includes("mooring")) {
       action = { type: 'FLY_TO_STATION', stationId: 'indarc' };
-      reply = "📍 *Navigating map to **IndARC Moored Observatory** in Kongsfjorden!*\n\nIndARC was deployed in 2014 at a depth of 192 meters in the Arctic. It profiles Atlantic water intrusions continuously through the polar winter.";
-    } else if (lower.includes("quiz") || lower.includes("student")) {
+      reply = "📍 *Navigating map to **IndARC Subsea Observatory** in Kongsfjorden (Arctic)!*\n\nIndARC was deployed in 2014 at a depth of 192 meters. It features a tethered array of thermistors, ocean current profilers (ADCP), and salinity sensors collecting year-round oceanographic data beneath Arctic fjord sea ice.";
+      suggestions = ["Fly to Himadri Station", "Explore Arctic Datasets", "Ask about Kongsfjorden"];
+    } else if (lower.includes("gruvebadet")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'gruvebadet' };
+      reply = "📍 *Navigating map to **Gruvebadet Atmospheric Laboratory** (Svalbard)!*\n\nDedicated to high-precision atmospheric chemistry, sampling black carbon soot, marine aerosol precursors, and elemental carbon transport to polar snowpacks.";
+      suggestions = ["Himadri Arctic Station", "Download Aerosol Data", "Explain Black Carbon"];
+    } else if (lower.includes("himansh") || lower.includes("himalaya") || lower.includes("third pole") || lower.includes("spiti")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'himansh' };
+      reply = "🏔️ *Navigating map to **Himansh High-Altitude Station** in Spiti Valley (4,080m)!*\n\nHimansh monitors Himalayan glaciers (the 'Third Pole'), tracking glacier thickness, discharge runoff, black carbon deposition, and flash-flood hazard early warning across the Chandra Basin.";
+      suggestions = ["Glacier Mass Balance Data", "Third Pole Overview", "Fly to Arctic Himadri"];
+    } else if (lower.includes("sagar kanya") || lower.includes("ship") || lower.includes("vessel")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'orv_sagar_kanya' };
+      reply = "🚢 *Navigating map to **ORV Sagar Kanya** Flagship Research Vessel!*\n\nIndia's oceanographic research vessel operated by MoES/NCPOR, equipped for deep-sea coring, multi-beam bathymetry, CTD profiling, and Southern Ocean expeditions.";
+      suggestions = ["View Indian Expeditions Archive", "NCPOR Research Berths", "Southern Ocean Studies"];
+    } else if (lower.includes("arctic")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'himadri' };
+      reply = "❄️ *Navigating map to **Svalbard in the High Arctic (79°N)**!*\n\nIndia operates year-round research at Himadri Station, IndARC underwater observatory, and Gruvebadet atmospheric facility in Ny-Ålesund, Norway.";
+      suggestions = ["Fly to IndARC", "Gruvebadet Lab", "Arctic Amplification Info"];
+    } else if (lower.includes("antarctic") || lower.includes("antarctica")) {
+      action = { type: 'FLY_TO_STATION', stationId: 'bharati' };
+      reply = "🐧 *Navigating map to **East Antarctica (70°S)**!*\n\nIndia operates Bharati in Larsemann Hills and Maitri in Schirmacher Oasis, alongside the upcoming zero-emission Maitri-II station and historic Dakshin Gangotri base.";
+      suggestions = ["Fly to Maitri", "Maitri-II Specs", "Antarctic Expedition History"];
+    } else if (lower.includes("quiz") || lower.includes("student") || lower.includes("badge") || lower.includes("career")) {
       action = { type: 'SWITCH_LAYER', layer: 'cryolearn' };
-      reply = "🎓 *Switching to **CryoLearn** Layer!*\n\nCheck out the interactive Ice Core Depth Simulator, Polar Wildlife catalog, and take the Polar Science Quiz to earn Explorer Badges!";
+      reply = "🎓 *Switching to **CryoLearn** Layer!*\n\nExplore the interactive Ice Core Depth Simulator, Polar Wildlife catalog, Student Career Navigator, and take the Polar Science Quiz to earn Explorer Badges!";
+      suggestions = ["Take Polar Science Quiz", "Ice Core Simulator", "Student Internships at NCPOR"];
+    } else if (lower.includes("albedo") || lower.includes("teach") || lower.includes("lesson") || lower.includes("curriculum") || lower.includes("experiment")) {
+      action = { type: 'SWITCH_LAYER', layer: 'cryoteach' };
+      reply = "🍎 *Switching to **CryoTeach** Layer!*\n\nAccess the Interactive Planetary Albedo Simulator, CBSE/NCERT aligned STEM curriculum modules (Classes 6-12), and hands-on classroom lab experiment guides!";
+      suggestions = ["Run Albedo Simulator", "Class 9-12 Modules", "Hands-on Lab Experiments"];
+    } else if (lower.includes("dataset") || lower.includes("csv") || lower.includes("research") || lower.includes("npdc") || lower.includes("madrid")) {
+      action = { type: 'SWITCH_LAYER', layer: 'cryoresearch' };
+      reply = "🔬 *Switching to **CryoResearch** Layer!*\n\nQuery and export NPDC polar scientific datasets, inspect NCPOR expedition proposal application protocols, and review the Indian Antarctic Act 2022 & Madrid Protocol environmental regulations.";
+      suggestions = ["Export Datasets as CSV", "NCPOR Proposal Guide", "Goa Ice Core Lab"];
     } else {
-      reply = `❄️ Exploring polar science with you! India operates permanent scientific research facilities across Antarctica (Bharati, Maitri, Dakshin Gangotri), the Arctic (Himadri, IndARC, Gruvebadet), and the Himalayas (Himansh). Ask me about any station or topic!`;
+      reply = `❄️ **Namaste!** India operates world-class polar science outposts across Antarctica (**Bharati**, **Maitri**, **Dakshin Gangotri**), the Arctic (**Himadri**, **IndARC**, **Gruvebadet**), and the Himalayas (**Himansh**).\n\nAsk me about any station, dataset, lesson plan, or expedition, or click a quick suggestion below!`;
+      suggestions = ["Fly to Himadri (Arctic)", "Fly to Bharati (Antarctica)", "Himansh (Himalayas)", "Explore CryoLearn"];
     }
 
     appendBotMessage(reply, action);
     if (action) executeAction(action);
+    if (suggestions.length > 0) renderSuggestions(suggestions);
   }
 
   function appendUserMessage(text) {

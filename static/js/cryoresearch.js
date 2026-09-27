@@ -80,16 +80,44 @@ window.CryoResearch = (function() {
           <span style="color:#34d399;font-size:0.75rem;font-weight:600;">${d.access}</span>
         </td>
         <td>
-          <a href="/api/datasets/export?id=${d.id}&format=csv" download="${d.id}.csv" class="btn-csv" title="Download sample records in CSV format">
+          <button onclick="window.CryoResearch.exportDatasetCSV('${d.id}')" class="btn-csv" title="Download sample records in CSV format">
             📥 CSV Export
-          </a>
+          </button>
         </td>
       </tr>
     `).join('');
   }
 
+  function exportDatasetCSV(datasetId) {
+    const dataset = datasetsList.find(d => d.id === datasetId);
+    if (!dataset) return;
+
+    // Try backend export first, or construct CSV in browser
+    const samples = dataset.sample_data || [];
+    if (!samples || samples.length === 0) {
+      alert("Sample data not available for this dataset.");
+      return;
+    }
+
+    const headers = Object.keys(samples[0]);
+    let csvStr = headers.join(",") + "\n";
+    samples.forEach(row => {
+      csvStr += headers.map(h => row[h] !== undefined ? row[h] : "").join(",") + "\n";
+    });
+
+    const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${datasetId}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   return {
     init,
-    renderDatasetsTable
+    renderDatasetsTable,
+    exportDatasetCSV
   };
 })();
