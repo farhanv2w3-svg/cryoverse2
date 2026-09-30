@@ -21,6 +21,8 @@ window.CryoVerse = (function() {
     if (window.CryoLearn) window.CryoLearn.init();
     if (window.CryoTeach) window.CryoTeach.init();
     if (window.CryoResearch) window.CryoResearch.init();
+    if (window.CryoMedia) window.CryoMedia.init();
+    if (window.CryoDocuments) window.CryoDocuments.init();
 
     setupNavigationEvents();
     setupClockUpdater();
@@ -43,11 +45,13 @@ window.CryoVerse = (function() {
 
     // Update buttons
     document.querySelectorAll('.layer-btn').forEach(btn => {
-      btn.classList.remove('active', 'active-learn', 'active-teach', 'active-research');
+      btn.classList.remove('active', 'active-learn', 'active-teach', 'active-research', 'active-media', 'active-docs');
       if (btn.dataset.layer === layerKey) {
         if (layerKey === 'cryolearn') btn.classList.add('active', 'active-learn');
         else if (layerKey === 'cryoteach') btn.classList.add('active', 'active-teach');
         else if (layerKey === 'cryoresearch') btn.classList.add('active', 'active-research');
+        else if (layerKey === 'media') btn.classList.add('active', 'active-media');
+        else if (layerKey === 'documents') btn.classList.add('active', 'active-docs');
         else btn.classList.add('active');
       }
     });
@@ -318,6 +322,18 @@ window.CryoVerse = (function() {
         // 6. Expeditions & History
         if (query.includes('expedition') || query.includes('timeline') || query.includes('history') || query.includes('leader') || query.includes('vessel')) {
           switchLayer('expeditions');
+          return;
+        }
+
+        // 7. Media Gallery (Videos, Photos, Satellite Imagery, Audio)
+        if (query.includes('media') || query.includes('video') || query.includes('photo') || query.includes('picture') || query.includes('satellite') || query.includes('radar') || query.includes('interview') || query.includes('audio') || query.includes('gallery') || query.includes('soundscape') || query.includes('aurora')) {
+          switchLayer('media');
+          return;
+        }
+
+        // 8. Research Repository & Documents (Papers, Acts, Manuals, PDFs, Reports)
+        if (query.includes('document') || query.includes('paper') || query.includes('pdf') || query.includes('act') || query.includes('legislation') || query.includes('report') || query.includes('wmo') || query.includes('scar') || query.includes('repository') || query.includes('manual') || query.includes('handbook') || query.includes('policy')) {
+          switchLayer('documents');
           return;
         }
 

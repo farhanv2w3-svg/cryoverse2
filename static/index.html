@@ -58,6 +58,12 @@
         <button class="layer-btn" data-layer="expeditions">
           <span>📜</span> Expeditions Archive
         </button>
+        <button class="layer-btn" data-layer="media">
+          <span>🎬</span> Media Gallery
+        </button>
+        <button class="layer-btn" data-layer="documents">
+          <span>📚</span> Research Repository
+        </button>
       </nav>
 
       <!-- Utilities & Clocks -->
@@ -425,6 +431,15 @@
         <span>Open Polar Datasets • CSV Exports • Proposal Applications • Madrid Protocol Compliance</span>
       </div>
 
+      <!-- Quick Repository Banner Link -->
+      <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:0.9rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <span style="font-weight:700;color:#34d399;font-size:0.95rem;">📚 Looking for Polar Treaties, Acts & Scientific Publications?</span>
+          <p style="font-size:0.8rem;color:#cbd5e1;margin-top:0.2rem;">Access the official Indian Antarctic Act 2022, WMO Flagship Reports, AIIMS medical manuals, and peer-reviewed climate papers in our repository.</p>
+        </div>
+        <button onclick="window.CryoVerse.switchLayer('documents')" style="background:linear-gradient(135deg,#10b981,#06b6d4);color:#030712;font-weight:700;border:none;padding:0.5rem 1rem;border-radius:999px;cursor:pointer;font-size:0.8rem;">Browse Research Repository ➔</button>
+      </div>
+
       <!-- Open Datasets Explorer -->
       <div class="glass-card" style="margin-bottom:2rem;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
@@ -528,6 +543,97 @@
 
       <div style="max-width:1000px;margin:0 auto;" id="expeditions-timeline-list">
         <!-- Populated by app.js loadExpeditionsTimeline -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 6: Media Gateway (FIRST PRIORITY)
+         ==================================================================== -->
+    <section id="section-media" class="layer-section">
+      <div class="layer-indicator-strip media-theme">
+        <span>🎬 <strong>CryoVerse Media Gateway: High-Definition Polar Visuals & Audio</strong></span>
+        <span>Embedded YouTube Documentaries • High-Res Gallery • Satellite Radar Imagery • Field Soundscapes</span>
+      </div>
+
+      <div class="media-view-container">
+        <!-- Toolbar: Search & Category Pills -->
+        <div class="section-toolbar">
+          <div class="toolbar-search-row">
+            <div class="toolbar-search-box">
+              <span class="toolbar-search-icon">🔍</span>
+              <input 
+                type="text" 
+                id="media-search-input" 
+                class="toolbar-search-input" 
+                placeholder="Search videos, photos, satellite scans, interviews, tags..."
+              />
+            </div>
+            <div style="font-size:0.8rem;color:#94a3b8;" id="media-count-display">
+              Loading polar media catalog...
+            </div>
+          </div>
+
+          <!-- Category filter buttons -->
+          <div class="toolbar-pills-row" id="media-category-pills">
+            <!-- Rendered dynamically by media.js -->
+          </div>
+        </div>
+
+        <!-- Media Grid -->
+        <div class="media-grid" id="media-grid-container">
+          <!-- Rendered dynamically by media.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 7: Research Repository & Documents (SECOND PRIORITY)
+         ==================================================================== -->
+    <section id="section-documents" class="layer-section">
+      <div class="layer-indicator-strip docs-theme">
+        <span>📚 <strong>Polar Research Repository & Official Documents</strong></span>
+        <span>Peer-Reviewed Papers • Acts & Treaties • Logistics Manuals • Educational Guides • WMO Reports • NPDC Standards</span>
+      </div>
+
+      <div class="docs-view-container">
+        <!-- Toolbar: Search, Category & Region Pills -->
+        <div class="section-toolbar">
+          <div class="toolbar-search-row">
+            <div class="toolbar-search-box">
+              <span class="toolbar-search-icon">🔍</span>
+              <input 
+                type="text" 
+                id="docs-search-input" 
+                class="toolbar-search-input" 
+                placeholder="Search documents by title, author, DOI, topics, abstract..."
+              />
+            </div>
+            <div style="font-size:0.8rem;color:#94a3b8;" id="docs-count-display">
+              Loading document archive...
+            </div>
+          </div>
+
+          <!-- Category filter buttons -->
+          <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <div style="font-size:0.75rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Filter by Category:</div>
+            <div class="toolbar-pills-row" id="docs-category-pills">
+              <!-- Rendered dynamically by documents.js -->
+            </div>
+          </div>
+
+          <!-- Region filter buttons -->
+          <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.25rem;">
+            <div style="font-size:0.75rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Filter by Polar Realm:</div>
+            <div class="toolbar-pills-row" id="docs-region-pills">
+              <!-- Rendered dynamically by documents.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Documents Grid -->
+        <div class="docs-grid" id="docs-grid-container">
+          <!-- Rendered dynamically by documents.js -->
+        </div>
       </div>
     </section>
 
@@ -1346,12 +1452,154 @@
 ];
   </script>
 
+  <!-- ====================================================================
+       YouTube Video Embed Modal
+       ==================================================================== -->
+  <div id="media-video-modal" class="modal-backdrop-wrap">
+    <div class="video-modal-dialog">
+      <button class="modal-close-trigger" onclick="window.CryoMedia.closeVideoModal()">&times;</button>
+      <div class="video-frame-wrap">
+        <iframe 
+          id="video-modal-iframe" 
+          src="" 
+          title="Polar Science Video" 
+          loading="lazy" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="modal-info-panel">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <h3 id="video-modal-title" style="font-size:1.25rem;color:#fff;margin:0;">Video Title</h3>
+          <a id="video-modal-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-media-source">
+            Watch on YouTube ↗
+          </a>
+        </div>
+        <p id="video-modal-desc" style="font-size:0.875rem;color:#cbd5e1;line-height:1.6;margin-bottom:1rem;"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;font-size:0.8rem;color:#94a3b8;border-top:1px solid rgba(255,255,255,0.08);padding-top:0.75rem;">
+          <span id="video-modal-source"></span>
+          <span id="video-modal-date"></span>
+          <div id="video-modal-tags" style="display:flex;gap:0.35rem;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Responsive Fullscreen Lightbox Gallery Modal
+       ==================================================================== -->
+  <div id="media-lightbox-modal" class="modal-backdrop-wrap">
+    <div class="lightbox-dialog">
+      <button class="modal-close-trigger" onclick="window.CryoMedia.closeLightbox()">&times;</button>
+      
+      <button class="lightbox-nav-btn lightbox-prev-btn" onclick="window.CryoMedia.navigateLightbox(-1)" title="Previous Image (Left Arrow)">&#10094;</button>
+      <button class="lightbox-nav-btn lightbox-next-btn" onclick="window.CryoMedia.navigateLightbox(1)" title="Next Image (Right Arrow)">&#10095;</button>
+
+      <div class="lightbox-image-stage">
+        <img id="lightbox-img" src="" alt="Polar Media Full Resolution" />
+      </div>
+
+      <div class="lightbox-details-bar">
+        <div style="max-width:70%;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.35rem;">
+            <h3 id="lightbox-title" style="font-size:1.15rem;color:#fff;margin:0;">Image Title</h3>
+            <span id="lightbox-counter" style="font-size:0.75rem;color:var(--ice-cyan);font-family:var(--font-mono);background:rgba(34,211,238,0.1);padding:0.15rem 0.5rem;border-radius:4px;"></span>
+          </div>
+          <p id="lightbox-desc" style="font-size:0.8rem;color:#cbd5e1;margin-bottom:0.25rem;"></p>
+          <div style="font-size:0.75rem;color:#94a3b8;display:flex;gap:1rem;">
+            <span id="lightbox-source"></span>
+            <span id="lightbox-date"></span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <a id="lightbox-open-orig" href="#" target="_blank" rel="noopener noreferrer" class="btn-media-primary" style="text-decoration:none;">
+            🔍 Open Full Resolution
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Audio Field Recording Player Modal
+       ==================================================================== -->
+  <div id="media-audio-modal" class="modal-backdrop-wrap">
+    <div class="audio-modal-dialog">
+      <button class="modal-close-trigger" onclick="window.CryoMedia.closeAudioModal()">&times;</button>
+      <div style="font-size:2.5rem;margin-bottom:1rem;color:#fbbf24;">🎙️</div>
+      <h3 id="audio-modal-title" style="font-size:1.25rem;color:#fff;margin-bottom:0.5rem;">Audio Title</h3>
+      <p id="audio-modal-desc" style="font-size:0.85rem;color:#cbd5e1;line-height:1.5;margin-bottom:1.25rem;"></p>
+      <div id="audio-modal-source" style="font-size:0.8rem;color:#94a3b8;margin-bottom:1.5rem;"></div>
+      <audio id="audio-modal-player" controls style="width:100%;border-radius:8px;outline:none;background:#0f172a;"></audio>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Document Dossier Modal
+       ==================================================================== -->
+  <div id="document-dossier-modal" class="modal-backdrop-wrap">
+    <div class="doc-modal-dialog">
+      <button class="modal-close-trigger" onclick="window.CryoDocuments.closeDocumentModal()">&times;</button>
+      
+      <div class="doc-dossier-header">
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+          <span id="doc-modal-category" class="doc-cat-badge badge-gov-report"></span>
+          <span id="doc-modal-region" class="doc-region-badge"></span>
+          <span id="doc-modal-id" style="font-family:var(--font-mono);font-size:0.75rem;color:#94a3b8;"></span>
+        </div>
+        <h2 id="doc-modal-title" style="font-size:1.4rem;color:#fff;margin:0.25rem 0 0.5rem;line-height:1.35;">Document Title</h2>
+        <div style="font-size:0.825rem;color:#94a3b8;display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:0.5rem;">
+          <span>🏛️ <strong id="doc-modal-source"></strong></span>
+          <span>📅 <span id="doc-modal-date"></span></span>
+          <span>📄 <span id="doc-modal-pages"></span></span>
+        </div>
+        <div style="font-size:0.8rem;color:#cbd5e1;margin-top:0.4rem;">
+          <strong>Authors / Committee:</strong> <span id="doc-modal-authors"></span>
+        </div>
+      </div>
+
+      <div class="doc-dossier-body">
+        <h4 style="font-size:0.95rem;color:#34d399;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.5px;">Executive Summary & Abstract</h4>
+        <div class="doc-abstract-panel">
+          <p id="doc-modal-abstract" style="font-size:0.875rem;color:#e2e8f0;line-height:1.65;margin:0;"></p>
+        </div>
+
+        <h4 style="font-size:0.95rem;color:#38bdf8;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.5px;">Key Scientific & Governance Topics</h4>
+        <div id="doc-modal-topics" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;"></div>
+
+        <!-- Quick Citation Generator Box -->
+        <div class="doc-citation-box">
+          <div>
+            <div style="font-size:0.75rem;color:#94a3b8;font-weight:700;text-transform:uppercase;">Academic Citation (APA Standard)</div>
+            <div style="font-size:0.8rem;color:#cbd5e1;font-family:var(--font-mono);margin-top:0.2rem;">Copy citation for scientific research papers or student bibliographies</div>
+          </div>
+          <button id="doc-modal-copy-btn" onclick="window.CryoDocuments.copyCitation()" class="action-btn" style="padding:0.4rem 0.85rem;font-size:0.75rem;white-space:nowrap;">
+            📋 Copy Citation
+          </button>
+        </div>
+
+        <!-- Action Links -->
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,0.08);padding-top:1.25rem;">
+          <a id="doc-modal-pdf-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-doc-pdf" style="padding:0.6rem 1.25rem;font-size:0.875rem;">
+            📥 Open / Download Official PDF
+          </a>
+          <a id="doc-modal-source-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-doc-source" style="padding:0.6rem 1.25rem;font-size:0.875rem;">
+            ↗ View Institutional Repository
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Application Scripts -->
   <script src="js/map.js"></script>
   <script src="js/chatbot.js"></script>
   <script src="js/cryolearn.js"></script>
   <script src="js/cryoteach.js"></script>
   <script src="js/cryoresearch.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/documents.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

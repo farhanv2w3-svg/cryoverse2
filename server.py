@@ -40,6 +40,8 @@ STATIONS_DATA = load_json("stations.json")
 EXPEDITIONS_DATA = load_json("expeditions.json")
 DATASETS_DATA = load_json("datasets.json")
 CURRICULUM_DATA = load_json("curriculum.json")
+MEDIA_DATA = load_json("media.json")
+DOCUMENTS_DATA = load_json("documents.json")
 
 class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -80,6 +82,26 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json_response(filtered)
             else:
                 self.send_json_response(DATASETS_DATA)
+            return
+
+        elif path == "/api/media":
+            category = query.get("category", [None])[0]
+            if category and category != "all":
+                filtered = [m for m in MEDIA_DATA if m.get("category", "").lower() == category.lower()]
+                self.send_json_response(filtered)
+            else:
+                self.send_json_response(MEDIA_DATA)
+            return
+
+        elif path == "/api/documents":
+            category = query.get("category", [None])[0]
+            region = query.get("region", [None])[0]
+            res = DOCUMENTS_DATA
+            if category and category != "all":
+                res = [d for d in res if d.get("category", "").lower() == category.lower()]
+            if region and region != "all":
+                res = [d for d in res if d.get("region", "").lower() == region.lower()]
+            self.send_json_response(res)
             return
 
         elif path == "/api/datasets/export":
@@ -509,8 +531,8 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
 
 def run_server():
     os.chdir(STATIC_DIR)
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), CryoVerseHandler) as httpd:
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    with socketserver.ThreadingTCPServer(("", PORT), CryoVerseHandler) as httpd:
         print(f"[CryoVerse] Polar Science Portal Server running at http://localhost:{PORT}")
         print(f"[CryoVerse] Serving files from: {STATIC_DIR}")
         try:
