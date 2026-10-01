@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """
 CryoVerse - Polar Science Portal & AI Guide Backend Server
-Serves static frontend assets and provides RESTful endpoints for
-CryoBot AI assistant, station telemetry feeds, expeditions, datasets, and CSV export.
+Serves static frontend assets and provides RESTful endpoints for:
+- CryoBot AI assistant with unified verified repository retrieval
+- Station telemetry feeds (with explicit model-derived climatology baseline labeling)
+- Expeditions, datasets, CSV export
+- Real-time source updates & scheduled ingestion trigger
+- User submission & error reporting moderation pipeline
 """
 
 import http.server
@@ -14,7 +18,7 @@ import urllib.parse
 import math
 import random
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configure UTF-8 for Windows console
 if hasattr(sys.stdout, 'reconfigure'):
@@ -36,12 +40,27 @@ def load_json(filename):
         print(f"Error loading {filename}: {e}")
         return []
 
-STATIONS_DATA = load_json("stations.json")
-EXPEDITIONS_DATA = load_json("expeditions.json")
-DATASETS_DATA = load_json("datasets.json")
-CURRICULUM_DATA = load_json("curriculum.json")
-MEDIA_DATA = load_json("media.json")
-DOCUMENTS_DATA = load_json("documents.json")
+def save_json(filename, data):
+    path = os.path.join(STATIC_DIR, "data", filename)
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        return True
+    except Exception as e:
+        print(f"Error saving {filename}: {e}")
+        return False
+
+def get_db():
+    return {
+        "stations": load_json("stations.json"),
+        "expeditions": load_json("expeditions.json"),
+        "datasets": load_json("datasets.json"),
+        "curriculum": load_json("curriculum.json"),
+        "media": load_json("media.json"),
+        "documents": load_json("documents.json"),
+        "updates": load_json("updates.json"),
+        "submissions": load_json("user_submissions.json")
+    }
 
 class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -51,15 +70,16 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+        db = get_db()
 
         # API routing
         if path == "/api/stations":
-            self.send_json_response(STATIONS_DATA)
+            self.send_json_response(db["stations"])
             return
 
         elif path.startswith("/api/stations/"):
             station_id = path.split("/")[-1]
-            station = next((s for s in STATIONS_DATA if s["id"] == station_id), None)
+            station = next((s for s in db["stations"] if s["id"] == station_id), None)
             if station:
                 self.send_json_response(station)
             else:
@@ -69,44 +89,69 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
         elif path == "/api/expeditions":
             category = query.get("category", [None])[0]
             if category:
-                filtered = [e for e in EXPEDITIONS_DATA if e.get("category") == category]
+                filtered = [e for e in db["expeditions"] if e.get("category") == category]
                 self.send_json_response(filtered)
             else:
-                self.send_json_response(EXPEDITIONS_DATA)
+                self.send_json_response(db["expeditions"])
             return
 
         elif path == "/api/datasets":
             station_id = query.get("station", [None])[0]
             if station_id:
-                filtered = [d for d in DATASETS_DATA if d.get("station_id") == station_id]
+                filtered = [d for d in db["datasets"] if d.get("station_id") == station_id]
                 self.send_json_response(filtered)
             else:
-                self.send_json_response(DATASETS_DATA)
+                self.send_json_response(db["datasets"])
             return
 
         elif path == "/api/media":
             category = query.get("category", [None])[0]
+            audience = query.get("audience", [None])[0]
+            res = db["media"]
             if category and category != "all":
-                filtered = [m for m in MEDIA_DATA if m.get("category", "").lower() == category.lower()]
-                self.send_json_response(filtered)
-            else:
-                self.send_json_response(MEDIA_DATA)
+                res = [m for m in res if m.get("category", "").lower() == category.lower()]
+            if audience and audience != "all":
+                res = [m for m in res if audience.lower() in [a.lower() for a in m.get("audience", [])]]
+            self.send_json_response(res)
             return
 
         elif path == "/api/documents":
             category = query.get("category", [None])[0]
             region = query.get("region", [None])[0]
-            res = DOCUMENTS_DATA
+            audience = query.get("audience", [None])[0]
+            res = db["documents"]
             if category and category != "all":
                 res = [d for d in res if d.get("category", "").lower() == category.lower()]
             if region and region != "all":
                 res = [d for d in res if d.get("region", "").lower() == region.lower()]
+            if audience and audience != "all":
+                res = [d for d in res if audience.lower() in [a.lower() for a in d.get("audience", [])]]
             self.send_json_response(res)
+            return
+
+        elif path == "/api/updates":
+            self.send_json_response(db["updates"])
+            return
+
+        elif path == "/api/submissions":
+            sub_data = db["submissions"]
+            if isinstance(sub_data, dict):
+                self.send_json_response(sub_data.get("submissions", []))
+            else:
+                self.send_json_response(sub_data)
+            return
+
+        elif path == "/api/reports":
+            sub_data = db["submissions"]
+            if isinstance(sub_data, dict):
+                self.send_json_response(sub_data.get("reports", []))
+            else:
+                self.send_json_response([])
             return
 
         elif path == "/api/datasets/export":
             dataset_id = query.get("id", [None])[0]
-            ds = next((d for d in DATASETS_DATA if d["id"] == dataset_id), None)
+            ds = next((d for d in db["datasets"] if d["id"] == dataset_id), None)
             if not ds:
                 self.send_json_error(404, "Dataset not found")
                 return
@@ -132,15 +177,15 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
 
         elif path == "/api/telemetry/live":
             station_id = query.get("station", ["himadri"])[0]
-            telemetry = self.generate_live_telemetry(station_id)
+            telemetry = self.generate_live_telemetry(station_id, db["stations"])
             self.send_json_response(telemetry)
             return
 
         elif path == "/api/stats":
             stats = {
-                "total_stations": len(STATIONS_DATA),
-                "operational_stations": len([s for s in STATIONS_DATA if "Operational" in s.get("status", "")]),
-                "total_expeditions": len(EXPEDITIONS_DATA),
+                "total_stations": len(db["stations"]),
+                "operational_stations": len([s for s in db["stations"] if "Operational" in s.get("status", "")]),
+                "total_expeditions": len(db["expeditions"]),
                 "antarctic_expeditions": 44,
                 "arctic_expeditions": 17,
                 "years_in_antarctica": datetime.now().year - 1981,
@@ -148,6 +193,9 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
                 "deepest_subsea_mooring_depth_m": 192,
                 "highest_cryosphere_altitude_m": 4080,
                 "scientific_papers_published": 1420,
+                "verified_documents": len(db["documents"]),
+                "verified_media": len(db["media"]),
+                "active_updates": len(db["updates"]),
                 "coldest_recorded_temp_c": -89.2
             }
             self.send_json_response(stats)
@@ -158,23 +206,79 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/chat":
-            content_length = int(self.headers.get("Content-Length", 0))
-            post_body = self.rfile.read(content_length)
-            try:
-                data = json.loads(post_body.decode("utf-8"))
-            except Exception:
-                self.send_json_error(400, "Invalid JSON payload")
-                return
+        content_length = int(self.headers.get("Content-Length", 0))
+        post_body = self.rfile.read(content_length)
+        
+        try:
+            data = json.loads(post_body.decode("utf-8")) if content_length > 0 else {}
+        except Exception:
+            data = {}
 
-            response = self.process_chatbot_query(data)
+        if parsed.path == "/api/chat":
+            db = get_db()
+            response = self.process_chatbot_query(data, db)
             self.send_json_response(response)
+            return
+
+        elif parsed.path == "/api/admin/ingest":
+            try:
+                import ingest_sources
+                log_entry = ingest_sources.run_ingestion()
+                self.send_json_response({"status": "SUCCESS", "log": log_entry})
+            except Exception as e:
+                self.send_json_error(500, f"Ingestion error: {str(e)}")
+            return
+
+        elif parsed.path == "/api/submissions":
+            db = get_db()
+            subs = db["submissions"]
+            if not isinstance(subs, dict):
+                subs = {"submissions": [], "reports": []}
+
+            new_sub = {
+                "id": f"sub-{int(time.time())}",
+                "title": data.get("title", "Untitled Contribution"),
+                "resourceType": data.get("resourceType", "paper"),
+                "category": data.get("category", "Research papers"),
+                "sourceName": data.get("sourceName", "Community Submission"),
+                "sourceOrganization": data.get("sourceOrganization", "External Contributor"),
+                "originalUrl": data.get("originalUrl", ""),
+                "submittedBy": data.get("submittedBy", "Anonymous Researcher"),
+                "submittedDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                "status": "NEEDS_REVIEW",
+                "moderationNotes": "Pending scientific validation by repository curators.",
+                "region": data.get("region", "Global Cryosphere"),
+                "audience": data.get("audience", ["General"])
+            }
+            subs.setdefault("submissions", []).insert(0, new_sub)
+            save_json("user_submissions.json", subs)
+            self.send_json_response({"status": "SUBMITTED", "item": new_sub})
+            return
+
+        elif parsed.path == "/api/reports":
+            db = get_db()
+            subs = db["submissions"]
+            if not isinstance(subs, dict):
+                subs = {"submissions": [], "reports": []}
+
+            new_rep = {
+                "id": f"rep-{int(time.time())}",
+                "resourceId": data.get("resourceId", "unknown"),
+                "resourceType": data.get("resourceType", "document"),
+                "issueType": data.get("issueType", "Broken Link"),
+                "description": data.get("description", ""),
+                "reportedDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                "status": "NEEDS_RECHECK"
+            }
+            subs.setdefault("reports", []).insert(0, new_rep)
+            save_json("user_submissions.json", subs)
+            self.send_json_response({"status": "REPORTED", "report": new_rep})
             return
 
         self.send_json_error(404, "Endpoint not found")
 
-    def generate_live_telemetry(self, station_id):
-        station = next((s for s in STATIONS_DATA if s["id"] == station_id), None)
+    def generate_live_telemetry(self, station_id, stations_data):
+        station = next((s for s in stations_data if s["id"] == station_id), None)
         base = station.get("telemetry_data", {}) if station else {}
         base_temp = base.get("current_temp", -15.0)
         base_wind = base.get("wind_speed", 25.0)
@@ -189,7 +293,10 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
         return {
             "station_id": station_id,
             "station_name": station.get("name", "Unknown") if station else "Unknown",
-            "timestamp": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "telemetry_type": "MODEL_DERIVED_CLIMATOLOGY_SIMULATION",
+            "source_attribution": "NCPOR Seasonal Observatory Climatology Baseline",
+            "is_demonstration_model": True,
             "temperature_c": round(base_temp + fluct_t, 1),
             "wind_speed_ms": max(0.5, round(base_wind + fluct_w, 1)),
             "wind_direction_deg": int((t * 2) % 360),
@@ -202,31 +309,30 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
             "status_text": base.get("status_text", "Observatory Nominal")
         }
 
-    def process_chatbot_query(self, req):
-        """
-        Intelligent polar assistant response engine.
-        Parses intent, user persona (Student/Teacher/Researcher),
-        regional preferences (Arctic/Antarctic/Himalayas),
-        matches stations, and triggers map actions!
-        """
+    def process_chatbot_query(self, req, db):
         message = req.get("message", "").strip().lower()
         persona = req.get("persona", "general") # student, teacher, researcher, general
-        region_pref = req.get("region_pref", "all")
-        history = req.get("history", [])
 
-        # Check for interactive preferences questionnaire triggers
+        # Initial Greetings
         if not message or message in ["hi", "hello", "hey", "start", "welcome", "help"]:
             return {
-                "reply": "❄️ **Namaste & Welcome to CryoVerse!** I am **CryoBot**, your interactive AI Polar Science Guide for India's Arctic, Antarctic, and Himalayan expeditions.\n\nTo tailor our scientific expedition together, **tell me about yourself**:\n\n1. **What is your role?** *(Student, Teacher, or Researcher?)*\n2. **Which polar realm interests you most?** *(The frozen Arctic, Antarctic blizzards, or the Himalayan 'Third Pole'?)*\n\nOr click any of the quick suggestions below, or tell me to fly anywhere on the map!",
+                "reply": "❄️ **Namaste & Welcome to CryoVerse!** I am **CryoBot**, your interactive AI Polar Science Guide for India's Arctic, Antarctic, and Himalayan expeditions.\n\n" +
+                         "I query the live **Verified Research Repository**, **Media Gateway**, and **NCPOR Ingestion Stream** to provide authoritative answers.\n\n" +
+                         "**How can I assist you today?**\n" +
+                         "- Ask for **latest polar research updates**\n" +
+                         "- Request **research papers & government policies**\n" +
+                         "- Explore **station past, present & future science**\n" +
+                         "- Switch persona (*Student*, *Teacher*, *Researcher*)",
                 "action": None,
                 "suggested_prompts": [
+                    "What is the latest polar research update?",
+                    "Give me research papers about Arctic climate",
                     "I am a Student interested in Antarctica",
                     "I am a Teacher looking for lesson plans",
-                    "I am a Researcher studying Arctic climate",
                     "Take me to Himadri Station in the Arctic",
-                    "Show Bharati past vs future research",
-                    "What is the IndARC moored observatory?"
-                ]
+                    "Show Bharati past vs future research"
+                ],
+                "persona": persona
             }
 
         # Analyze persona updates
@@ -237,273 +343,210 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
         elif "research" in message or "scientist" in message or "phd" in message:
             persona = "researcher"
 
-        # Station keyword matching
-        target_station = None
-        action = None
+        # 1. Check for Latest Updates Query
+        if any(w in message for w in ["latest", "recent", "news", "ingestion", "update"]):
+            updates = db["updates"]
+            if updates:
+                reply = "🛰️ **Latest Verified Polar Science Updates (NCPOR / MoES Ingestion Stream):**\n\n"
+                for i, u in enumerate(updates[:3]):
+                    reply += f"{i+1}. **{u['title']}**\n" + \
+                             f"   - 🏛️ *Source:* {u['sourceName']} ({u['publicationDate']})\n" + \
+                             f"   - 📍 *Realm:* {u['region']} | *Topic:* {u['topic']}\n" + \
+                             f"   - 📝 {u['description']}\n\n"
+                reply += "💡 *All updates have passed domain allowlisting, polar relevance, and deduplication verification.*"
+                return {
+                    "reply": reply,
+                    "action": None,
+                    "suggested_prompts": [
+                        "Show recent Indian polar research",
+                        "Give me research papers about Arctic climate",
+                        "Fly to Himadri (Arctic)"
+                    ],
+                    "persona": persona
+                }
 
-        if "himadri" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "himadri"), None)
-        elif "bharati" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "bharati"), None)
-        elif "maitri 2" in message or "maitri ii" in message or "maitri-ii" in message or "new maitri" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "maitri_2"), None)
-        elif "maitri" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "maitri"), None)
-        elif "dakshin gangotri" in message or "gangotri" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "dakshin_gangotri"), None)
-        elif "indarc" in message or "underwater" in message or "mooring" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "indarc"), None)
-        elif "gruvebadet" in message or "aerosol" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "gruvebadet"), None)
-        elif "himansh" in message or "himalaya" in message or "third pole" in message or "spiti" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "himansh"), None)
-        elif "sagar kanya" in message or "ship" in message or "vessel" in message or "fleet" in message:
-            target_station = next((s for s in STATIONS_DATA if s["id"] == "orv_sagar_kanya"), None)
+        # 2. Check for Research Papers / Documents Query
+        if any(w in message for w in ["paper", "research paper", "document", "legislation", "act", "policy", "monsoon", "arctic climate"]):
+            docs = db["documents"]
+            matched_docs = [d for d in docs if any(w in d["title"].lower() or w in (d.get("topic") or "").lower() for w in message.split() if len(w) > 4)]
+            selected = matched_docs if matched_docs else docs[:3]
 
-        if target_station:
-            action = {
-                "type": "FLY_TO_STATION",
-                "stationId": target_station["id"],
-                "coordinates": target_station["coordinates"],
-                "name": target_station["name"],
-                "region": target_station["region"],
-                "zoom": 10 if target_station["region"] != "arctic" else 11,
-                "openDossier": True
+            reply = f"🔬 **Verified Polar Research Documents ({len(selected)} Selected):**\n\n"
+            for d in selected[:3]:
+                reply += f"📄 **{d['title']}**\n" + \
+                         f"   - 🏛️ *Source:* {d.get('sourceOrganization', d.get('source'))} ({d.get('year', '2023')})\n" + \
+                         f"   - 🔖 *Reference:* {d.get('doi_or_id', 'NCPOR Repository')}\n" + \
+                         f"   - 👥 *Audience:* {', '.join(d.get('audience', []))}\n" + \
+                         f"   - 📖 *Summary:* {d.get('abstract', d.get('description', ''))[:160]}...\n\n"
+            reply += "📥 *You can read the full verified PDF dossiers in the Research Repository layer.*"
+            return {
+                "reply": reply,
+                "action": {"type": "SWITCH_LAYER", "layer": "documents"},
+                "suggested_prompts": [
+                    "Show Arctic Amplification Paper",
+                    "Indian Antarctic Act 2022",
+                    "NPDC Data Submission Guide",
+                    "Show Albedo Experiment"
+                ],
+                "persona": persona
             }
 
-        # Compose rich response tailored to persona
-        reply = ""
-        suggested_prompts = []
+        # 3. Check for Media / Videos Query
+        if any(w in message for w in ["video", "watch", "documentary", "photo", "satellite", "media"]):
+            media = db["media"]
+            matched_media = [m for m in media if any(w in m["title"].lower() for w in message.split() if len(w) > 4)]
+            selected = matched_media if matched_media else [m for m in media if m.get("category") == "Videos"][:3]
+
+            reply = "🎬 **Verified Polar Media & Documentaries:**\n\n"
+            for m in selected[:3]:
+                reply += f"▶ **{m['title']}** ({m.get('duration', 'Video')})\n" + \
+                         f"   - 🏛️ *Channel / Source:* {m.get('sourceOrganization', m.get('source'))}\n" + \
+                         f"   - 🌍 *Realm:* {m.get('region')} | *Verified Status:* 🛡️ {m.get('verificationStatus')}\n" + \
+                         f"   - 📝 {m.get('description', '')[:130]}...\n\n"
+            reply += "▶ *Click any card in the Media Gallery to stream with responsive embedding or watch on YouTube.*"
+            return {
+                "reply": reply,
+                "action": {"type": "SWITCH_LAYER", "layer": "media"},
+                "suggested_prompts": [
+                    "Watch Maitri & Bharati Odyssey",
+                    "Watch Himadri Arctic Video",
+                    "Inspect Satellite Radar"
+                ],
+                "persona": persona
+            }
+
+        # 4. Station keyword matching
+        target_station = None
+        for s in db["stations"]:
+            if s["id"] in message or s["name"].lower() in message:
+                target_station = s
+                break
+
+        if not target_station:
+            if "maitri 2" in message or "maitri ii" in message or "maitri-ii" in message:
+                target_station = next((s for s in db["stations"] if s["id"] == "maitri_2"), None)
+            elif "gangotri" in message:
+                target_station = next((s for s in db["stations"] if s["id"] == "dakshin_gangotri"), None)
+            elif "mooring" in message or "underwater" in message:
+                target_station = next((s for s in db["stations"] if s["id"] == "indarc"), None)
+            elif "himalaya" in message or "spiti" in message or "third pole" in message:
+                target_station = next((s for s in db["stations"] if s["id"] == "himansh"), None)
+            elif "ship" in message or "vessel" in message:
+                target_station = next((s for s in db["stations"] if s["id"] == "orv_sagar_kanya"), None)
 
         if target_station:
             s_name = target_station["name"]
-            s_id = target_station["id"]
             coords = target_station["coordinates"]
             loc = target_station["location"]
             overview = target_station["overview"]
-            past = target_station["past_research"]
-            present = target_station["present_research"]
-            future = target_station["future_research"]
-            proc = target_station["research_process"]
+            past = target_station.get("past_research", {})
+            present = target_station.get("present_research", {})
+            future = target_station.get("future_research", {})
 
-            # Fly map message
-            map_status = f"📍 *I have navigated the interactive polar map to **{s_name}** ({coords[0]:.2f}°, {coords[1]:.2f}°) and opened its active research dossier!*\n\n"
+            action = {
+                "type": "FLY_TO_STATION",
+                "stationId": target_station["id"],
+                "coordinates": coords,
+                "name": s_name,
+                "zoom": 10 if target_station.get("region") != "arctic" else 11,
+                "openDossier": True
+            }
+
+            map_status = f"📍 *Navigated interactive polar map to **{s_name}** ({coords[0]:.2f}°, {coords[1]:.2f}°) and opened verified research dossier!*\n\n"
 
             if persona == "student":
                 reply = (
                     f"{map_status}"
-                    f"### 🧊 Explore {s_name} (Student Discovery Guide)\n\n"
+                    f"### 🧊 Explore {s_name} (CryoLearn Student Guide)\n\n"
                     f"{overview}\n\n"
-                    f"**Why this station is awesome:**\n"
-                    f"- **Where is it?** Located at {loc}.\n"
-                    f"- **Historic Milestone:** In {past['milestones'][0]['year']}, {past['milestones'][0]['title']} — {past['milestones'][0]['desc']}\n"
-                    f"- **Cool Discovery:** {past['discoveries']}\n"
-                    f"- **What scientists are doing right now:** {present['focus_areas'][0]}\n"
-                    f"- **Future Mission:** {future['roadmap'][0]}\n\n"
-                    f"💡 *Student Tip: Try testing the interactive Ice Core Simulator or taking the Polar Science Quiz in CryoLearn!*"
+                    f"**Quick Scientific Facts:**\n"
+                    f"- **Location:** {loc}\n"
+                    f"- **Active Study:** {present.get('focus_areas', ['Atmospheric monitoring'])[0]}\n"
+                    f"- **Cool Discovery:** {past.get('discoveries', 'Critical paleoclimate baseline data')}\n\n"
+                    f"💡 *Student Tip: Try the Ice Core Depth Simulator or take the Polar Science Quiz in CryoLearn!*"
                 )
-                suggested_prompts = [
+                suggested = [
                     f"How do scientists survive at {s_name}?",
-                    "Take me to the CryoLearn Quiz",
+                    "Take the CryoLearn Quiz",
                     "How can an Indian student go to Antarctica?",
                     "Show other Arctic stations"
                 ]
             elif persona == "teacher":
                 reply = (
                     f"{map_status}"
-                    f"### 🍎 Educational Deep Dive: {s_name} (CryoTeach Alignment)\n\n"
+                    f"### 🍎 Educational Summary: {s_name} (CryoTeach Alignment)\n\n"
                     f"{overview}\n\n"
-                    f"**Key Classroom Concepts to Teach with {s_name}:**\n"
-                    f"1. **Core Science:** {present['focus_areas'][0]}\n"
-                    f"2. **Methodology & Instruments:** Uses {present['active_instruments'][0]} and {present['active_instruments'][1]}.\n"
-                    f"3. **Curriculum Links:** Aligns with High School & Middle School STEM units on climate feedback loops, Earth radiation balance, and plate tectonics.\n"
-                    f"4. **Classroom Demonstration:** Use our **Albedo Experiment Simulator** in the CryoTeach tab to show how ice retreat around {s_name} amplifies regional warming.\n\n"
-                    f"📋 *Teacher Tip: Download complete lesson plans and printable student lab worksheets directly from the CryoTeach module!*"
+                    f"**Classroom Concepts to Teach with {s_name}:**\n"
+                    f"1. **Core Science:** {present.get('focus_areas', ['Atmospheric chemistry'])[0]}\n"
+                    f"2. **Sensors:** Uses {', '.join(present.get('active_instruments', ['Meteorological tower'])[:2])}.\n"
+                    f"3. **Curriculum Alignment:** Aligns with High School & Middle School units on radiation balance, cryosphere retreat, and monsoon teleconnections.\n\n"
+                    f"📋 *Check CryoTeach for complete printable lesson modules and the interactive Albedo Simulator!*"
                 )
-                suggested_prompts = [
+                suggested = [
                     "Show Albedo Lab Experiment instructions",
                     "What lesson plans are available for Class 9-12?",
-                    "Explain Sea Ice vs Land Ice experiment",
+                    "Explain Indian Antarctic Act 2022",
                     "Explore IndARC Moored Observatory"
                 ]
             elif persona == "researcher":
                 reply = (
                     f"{map_status}"
-                    f"### 🔬 Scientific Research Briefing: {s_name}\n\n"
+                    f"### 🔬 Scientific Facility Briefing: {s_name}\n\n"
                     f"**Facility Overview:** {overview}\n\n"
-                    f"**Active Research Pillars:**\n"
-                    + "\n".join([f"- **{area.split(':')[0]}**: {area.split(':')[1] if ':' in area else area}" for area in present['focus_areas'][:3]]) + "\n\n"
-                    f"**Instrumentation Suite:**\n"
-                    + "\n".join([f"- `{inst}`" for inst in present['active_instruments'][:3]]) + "\n\n"
-                    f"**Telemetry & Data Conduits:** {proc['telemetry']}\n\n"
-                    f"**Decadal Science Roadmap:**\n"
-                    + "\n".join([f"- {r}" for r in future['roadmap'][:2]]) + "\n\n"
-                    f"📊 *Open Data: Check the CryoResearch tab to query live sensor series or download research datasets in CSV format.*"
+                    f"**Active Research Focus Areas:**\n"
+                    + "\n".join([f"- {area}" for area in present.get('focus_areas', [])[:3]]) + "\n\n"
+                    f"**Sensor Suite:**\n"
+                    + "\n".join([f"- `{inst}`" for inst in present.get('active_instruments', [])[:3]]) + "\n\n"
+                    f"📊 *Open Data: Check CryoResearch to query sensor records or export datasets in CSV format.*"
                 )
-                suggested_prompts = [
+                suggested = [
                     f"Download dataset for {s_name}",
                     "How to submit a research proposal to NCPOR?",
-                    "What is the Madrid Protocol compliance process?",
+                    "NPDC Data Submission Guide",
                     "Show Maitri-II engineering specs"
                 ]
-            else: # General
+            else:
                 reply = (
                     f"{map_status}"
-                    f"### 🌐 {s_name}\n\n"
-                    f"**Location:** {loc} | **Elevation:** {target_station['elevation']} | **Status:** {target_station['status']}\n\n"
+                    f"### 🌐 {s_name} Overview\n\n"
                     f"{overview}\n\n"
-                    f"**Past Achievements:**\n"
-                    f"- {past['milestones'][-1]['year']}: {past['milestones'][-1]['title']} ({past['milestones'][-1]['desc']})\n\n"
-                    f"**Present Activities:**\n"
-                    f"- {present['focus_areas'][0]}\n\n"
-                    f"**Future Roadmap:**\n"
-                    f"- {future['roadmap'][0]}\n\n"
-                    f"Select the tabs above (**CryoLearn**, **CryoTeach**, or **CryoResearch**) to dive into specialized tools for students, educators, and scientists!"
+                    f"Operating under the National Centre for Polar and Ocean Research (NCPOR), Ministry of Earth Sciences, Govt. of India."
                 )
-                suggested_prompts = [
-                    f"Tell me about past research at {s_name}",
-                    f"What instruments are active at {s_name}?",
-                    "Fly to IndARC Arctic Mooring",
-                    "Show India's expedition history"
+                suggested = [
+                    f"What research happens at {s_name}?",
+                    "Show latest polar research updates",
+                    "Fly to Bharati (Antarctica)",
+                    "Fly to Himadri (Arctic)"
                 ]
 
-        elif "how can a student" in message or "career" in message or "join" in message or "visit" in message or "internship" in message:
-            action = {"type": "SWITCH_LAYER", "layer": "cryolearn"}
-            reply = (
-                "### 🎓 How Indian Students Can Enter Polar Science & Join Expeditions\n\n"
-                "India provides structured academic pathways through the **National Centre for Polar and Ocean Research (NCPOR)** and the **Ministry of Earth Sciences (MoES)**:\n\n"
-                "1. **Academic Pathways:**\n"
-                "   - **Undergraduate & Postgraduate:** Degrees in Earth Sciences, Oceanography, Atmospheric Physics, Geophysics, Environmental Engineering, or Polar Microbiology (from institutions like IITs, IISc, JNU, Goa University, BHU, CUSAT).\n"
-                "   - **Research Fellowships:** Qualify for CSIR-UGC NET (JRF) or GATE to join NCPOR Goa as a Junior Research Fellow.\n\n"
-                "2. **NCPOR Summer & Winter Student Internships:**\n"
-                "   - Open to M.Sc. / M.Tech students for 2 to 6-month dissertations at NCPOR Goa working with polar ice cores and satellite telemetry.\n\n"
-                "3. **Joining the Indian Antarctic or Arctic Expedition as a Young Scientist:**\n"
-                "   - NCPOR issues an annual **Call for Research Proposals** every April-May.\n"
-                "   - Young researchers whose scientific projects are accepted undergo rigorous medical tests at AIIMS New Delhi and mountain/snow survival acclimatization with the Indo-Tibetan Border Police (ITBP) in Auli, Uttarakhand.\n\n"
-                "👉 *I have switched to the **CryoLearn** tab for you to explore the Student Career Navigator and Interactive Badges!*"
-            )
-            suggested_prompts = [
-                "Take the Polar Science Quiz",
-                "Explore Ice Core Climate Simulator",
-                "Take me to Bharati Station",
-                "What is Maitri-II?"
-            ]
-
-        elif "albedo" in message or "lesson" in message or "teach" in message or "curriculum" in message or "experiment" in message:
-            action = {"type": "SWITCH_LAYER", "layer": "cryoteach"}
-            reply = (
-                "### 🍎 Welcome to CryoTeach (Educator & Teaching Suite)\n\n"
-                "I have opened the **CryoTeach Layer** for you! Here you can access:\n\n"
-                "1. **Interactive Albedo Simulator:** Real-time visual sandbox demonstrating the runaway warming feedback loop of vanishing ice.\n"
-                "2. **Hands-On Classroom Experiments:**\n"
-                "   - *The Great Albedo Test* (black vs white surface absorption)\n"
-                "   - *Sea Ice vs. Land Ice* (why continental melting causes sea-level rise while sea ice does not)\n"
-                "   - *Thermohaline Conveyor Belt* (brine rejection and deep ocean circulation)\n"
-                "3. **Curriculum Modules:** Aligned with Middle School (Classes 6-8), High School (Classes 9-12), and College STEM standards with printable lecture slides and rubrics."
-            )
-            suggested_prompts = [
-                "How does the Albedo Simulator work?",
-                "Give me the Sea Ice vs Land Ice instructions",
-                "Show Himansh station in the Himalayas",
-                "What are the Class 9-12 modules?"
-            ]
-
-        elif "proposal" in message or "dataset" in message or "csv" in message or "research" in message or "npdc" in message or "madrid" in message:
-            action = {"type": "SWITCH_LAYER", "layer": "cryoresearch"}
-            reply = (
-                "### 🔬 Welcome to CryoResearch (Scientific Data & Expedition Gateway)\n\n"
-                "I have opened the **CryoResearch Layer**! In this portal you can:\n\n"
-                "1. **Explore & Export Polar Datasets:** High-frequency records from Himadri, Maitri, Bharati, IndARC, and Himansh across meteorology, black carbon, ozone columns, and glaciology (all exportable as CSV/JSON).\n"
-                "2. **Expedition Proposal Guidelines:** Detailed logistics protocols for the Indian Antarctic Expeditions (IAE) and Indian Arctic Expeditions, including Comprehensive Environmental Evaluation (CEE) under the **Madrid Protocol** and the **Indian Antarctic Act 2022**.\n"
-                "3. **Goa Ice Core Repository:** Specs on NCPOR's state-of-the-art cold storage holding kilometers of pristine polar ice cores at -20°C."
-            )
-            suggested_prompts = [
-                "Download Himadri Black Carbon CSV",
-                "Show Bharati Katabatic Wind data",
-                "What is the Indian Antarctic Act 2022?",
-                "Fly to IndARC Mooring on the Map"
-            ]
-
-        elif "arctic" in message:
-            action = {
-                "type": "FLY_TO_STATION",
-                "stationId": "himadri",
-                "coordinates": [78.9236, 11.9281],
-                "name": "Himadri Research Station",
-                "region": "arctic",
-                "zoom": 6,
-                "openDossier": True
+            return {
+                "reply": reply,
+                "action": action,
+                "suggested_prompts": suggested,
+                "persona": persona
             }
-            reply = (
-                "### 🧭 India in the Arctic (The Northern Cryosphere)\n\n"
-                "India's Arctic research is centered in **Ny-Ålesund, Svalbard, Norway** at 79°N latitude:\n\n"
-                "1. **Himadri Station (2008-present):** Permanent research base operating year-round through the polar night.\n"
-                "2. **IndARC Moored Observatory (2014-present):** Subsea sensory mooring at 192m depth inside Kongsfjorden.\n"
-                "3. **Gruvebadet Atmospheric Lab:** Cutting-edge aerosol, black carbon, and trace gas sampling.\n\n"
-                "**Crucial Goal:** Understanding how Arctic warming weakens the polar jet stream and triggers erratic precipitation patterns during the Indian Summer Monsoon!\n\n"
-                "📍 *I have panned the interactive map to Svalbard in the Arctic for you.*"
-            )
-            suggested_prompts = [
-                "Fly to IndARC Mooring",
-                "Show Gruvebadet Atmospheric Lab",
-                "Explain Arctic Amplification",
-                "Take me to Antarctica"
-            ]
 
-        elif "antarctic" in message:
-            action = {
-                "type": "FLY_TO_STATION",
-                "stationId": "bharati",
-                "coordinates": [-69.4078, 76.1872],
-                "name": "Bharati Research Station",
-                "region": "antarctic",
-                "zoom": 4,
-                "openDossier": True
-            }
-            reply = (
-                "### 🐧 India in Antarctica (The White Continent)\n\n"
-                "India has maintained an unbroken scientific presence in Antarctica since January 1982:\n\n"
-                "1. **Dakshin Gangotri (1983-1990):** India's first permanent base on the ice shelf, now a historic monument (HSM-44).\n"
-                "2. **Maitri (1989-present):** Located on rocky bedrock in Schirmacher Oasis beside Lake Priyadarshini.\n"
-                "3. **Bharati (2012-present):** Ultra-modern aerodynamic station in Larsemann Hills connected to ISRO's satellite network.\n"
-                "4. **Maitri-II (Upcoming):** Next-generation zero-emission station scheduled for commissioning by 2029-2030.\n\n"
-                "📍 *I have focused the map onto Bharati station in East Antarctica.*"
-            )
-            suggested_prompts = [
-                "Show Bharati live telemetry",
-                "Tell me about Dakshin Gangotri history",
-                "What is Maitri-II?",
-                "Fly to Himadri in the Arctic"
-            ]
-
-        else:
-            # Fallback natural language answer
-            reply = (
-                f"### ❄️ Polar Science Intelligence: CryoBot\n\n"
-                f"You asked: *\"{req.get('message', '')}\"*\n\n"
-                f"India's polar program is managed by the **National Centre for Polar and Ocean Research (NCPOR)** in Goa under the **Ministry of Earth Sciences (MoES)**. India operates world-class research facilities across three polar domains:\n\n"
-                f"1. **Arctic:** Himadri Station, IndARC Moored Observatory, Gruvebadet Laboratory (Ny-Ålesund, Svalbard).\n"
-                f"2. **Antarctica:** Bharati (Larsemann Hills), Maitri (Schirmacher Oasis), Dakshin Gangotri (Historic), and upcoming Maitri-II.\n"
-                f"3. **Third Pole (Himalayas):** Himansh Station (Sutri Dhaka, Spiti Valley, 4,080m elevation).\n\n"
-                f"Tell me which station you'd like to inspect, and I will instantly fly the map and load its past, present, and future scientific data!"
-            )
-            suggested_prompts = [
-                "Fly to Himadri (Arctic)",
-                "Fly to Bharati (Antarctica)",
-                "Fly to Himansh (Himalayas)",
-                "Open CryoLearn Quiz",
-                "Open CryoTeach Lessons"
-            ]
-
+        # Fallback general answer
         return {
-            "reply": reply,
-            "action": action,
-            "suggested_prompts": suggested_prompts,
+            "reply": f"❄️ **CryoVerse Polar Knowledge Engine**\n\n"
+                     f"India operates world-class polar science outposts across:\n"
+                     f"- **Antarctica:** Bharati, Maitri, upcoming Maitri-II, and historic Dakshin Gangotri.\n"
+                     f"- **Arctic:** Himadri Station, IndARC subsea moored observatory, and Gruvebadet atmospheric lab.\n"
+                     f"- **Himalayas (Third Pole):** Himansh high-altitude observatory at 4,080m.\n\n"
+                     f"Ask me about any station, research paper, or click a suggestion below!",
+            "action": None,
+            "suggested_prompts": [
+                "What is the latest polar research update?",
+                "Give me research papers about Arctic climate",
+                "Take me to Himadri Station in the Arctic",
+                "Take me to Bharati Station in Antarctica",
+                "Show Albedo Lab Experiment"
+            ],
             "persona": persona
         }
 
     def send_json_response(self, data):
-        content = json.dumps(data, indent=2).encode("utf-8")
+        content = json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))

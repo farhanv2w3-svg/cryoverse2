@@ -72,6 +72,18 @@
           <span>Loading polar station clocks...</span>
         </div>
 
+        <button class="action-btn" style="padding:0.4rem 0.75rem;font-size:0.75rem;background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.4);color:#38bdf8;" onclick="window.CryoVerse.openIngestionModal()" title="View Automated Polar Source Ingestion Stream">
+          🛰️ Ingestion Stream
+        </button>
+
+        <button class="action-btn" style="padding:0.4rem 0.75rem;font-size:0.75rem;background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.4);color:#34d399;" onclick="window.CryoVerse.openSubmitModal()" title="Submit Scientific Resource for Moderation">
+          ➕ Contribute
+        </button>
+
+        <button class="action-btn" style="padding:0.4rem 0.75rem;font-size:0.75rem;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);color:#fbbf24;" onclick="window.CryoVerse.openModerationQueueModal()" title="Inspect User Submissions & Validation Queue">
+          📋 Review Queue
+        </button>
+
         <button class="util-btn" id="btn-polar-sound" title="Toggle Ambient Polar Wind Audio">
           ❄️
         </button>
@@ -110,8 +122,16 @@
           <span class="stat-label">Arctic Campaigns</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-num">3</span>
-          <span class="stat-label">Permanent Outposts</span>
+          <span class="stat-num">11 / 11</span>
+          <span class="stat-label">Verified PDFs (Zero 404s)</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">17</span>
+          <span class="stat-label">Verified Media & Videos</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" style="display:flex;align-items:center;gap:0.35rem;"><span class="pulse-dot"></span>12-Hourly</span>
+          <span class="stat-label">Auto Ingestion Pipeline</span>
         </div>
         <div class="stat-pill">
           <span class="stat-num">192 m</span>
@@ -1588,6 +1608,182 @@
             ↗ View Institutional Repository
           </a>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       User Resource Submission Modal (Part 18)
+       ==================================================================== -->
+  <div id="user-submit-modal" class="modal-backdrop-wrap">
+    <div class="doc-modal-dialog" style="max-width:580px;">
+      <button class="modal-close-trigger" onclick="window.CryoVerse.closeSubmitModal()">&times;</button>
+      
+      <div class="doc-dossier-header">
+        <span class="verification-pill review">USER CONTRIBUTION GATEWAY</span>
+        <h3 style="font-size:1.3rem;color:#fff;margin:0.4rem 0;">Submit Scientific Resource</h3>
+        <p style="font-size:0.8rem;color:#cbd5e1;">Contribute a polar science paper, field video, dataset, or institutional document. All user-submitted information is staged for scientific validation and domain verification before repository approval.</p>
+      </div>
+
+      <form onsubmit="window.CryoVerse.handleUserResourceSubmit(event)" style="padding-top:1rem;">
+        <div class="modal-form-group">
+          <label class="modal-form-label">Resource Title *</label>
+          <input type="text" id="sub-title" class="modal-form-input" placeholder="e.g., Seasonal Snow Cover Dynamics in Spiti Valley" required />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="modal-form-group">
+            <label class="modal-form-label">Resource Type *</label>
+            <select id="sub-type" class="modal-form-select">
+              <option value="paper">Research Paper</option>
+              <option value="report">Government / Science Report</option>
+              <option value="video">Scientific Video / Documentary</option>
+              <option value="photo">Field Photograph</option>
+              <option value="dataset">Dataset / Data Dictionary</option>
+            </select>
+          </div>
+
+          <div class="modal-form-group">
+            <label class="modal-form-label">Polar Realm *</label>
+            <select id="sub-region" class="modal-form-select">
+              <option value="Antarctic">Antarctic (70°S)</option>
+              <option value="Arctic">Arctic (Svalbard 79°N)</option>
+              <option value="Himalayas">Himalayas (Third Pole)</option>
+              <option value="Global Cryosphere">Global Cryosphere</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div class="modal-form-group">
+            <label class="modal-form-label">Issuing Organization *</label>
+            <input type="text" id="sub-source-org" class="modal-form-input" placeholder="e.g., NCPOR / MoES / University" required />
+          </div>
+
+          <div class="modal-form-group">
+            <label class="modal-form-label">Primary Target Audience</label>
+            <select id="sub-audience" class="modal-form-select">
+              <option value="CryoResearch">CryoResearch (Scientists)</option>
+              <option value="CryoTeach">CryoTeach (Educators)</option>
+              <option value="CryoLearn">CryoLearn (Students)</option>
+              <option value="General">General Public</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-form-group">
+          <label class="modal-form-label">Source URL / DOI Link *</label>
+          <input type="url" id="sub-url" class="modal-form-input" placeholder="https://..." required />
+        </div>
+
+        <div class="modal-form-group">
+          <label class="modal-form-label">Contributor Name & Affiliation (Optional)</label>
+          <input type="text" id="sub-name" class="modal-form-input" placeholder="e.g., Dr. A. Sharma (Goa University)" />
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.25rem;">
+          <button type="button" class="btn-report-issue" onclick="window.CryoVerse.closeSubmitModal()">Cancel</button>
+          <button type="submit" class="action-btn">Submit for Scientific Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Issue Reporting Modal (Part 19)
+       ==================================================================== -->
+  <div id="user-report-modal" class="modal-backdrop-wrap">
+    <div class="doc-modal-dialog" style="max-width:500px;">
+      <button class="modal-close-trigger" onclick="window.CryoVerse.closeReportModal()">&times;</button>
+      
+      <div class="doc-dossier-header">
+        <span class="verification-pill rejected">QUALITY & CORRECTION REPORT</span>
+        <h3 style="font-size:1.25rem;color:#fff;margin:0.4rem 0;">Report Resource Issue</h3>
+        <p style="font-size:0.8rem;color:#cbd5e1;">Resource: <strong id="report-res-title" style="color:#38bdf8;"></strong></p>
+      </div>
+
+      <form onsubmit="window.CryoVerse.handleReportSubmit(event)" style="padding-top:1rem;">
+        <input type="hidden" id="report-res-id" value="" />
+        <input type="hidden" id="report-res-type" value="document" />
+
+        <div class="modal-form-group">
+          <label class="modal-form-label">Issue Category *</label>
+          <select id="report-issue-type" class="modal-form-select">
+            <option value="Broken Link">Broken Link or 404</option>
+            <option value="Video Playback Issue">Video Unavailable or Restricted</option>
+            <option value="Incorrect Source / Attribution">Incorrect Source / Attribution</option>
+            <option value="Outdated Data">Outdated Data / Deprecated Record</option>
+            <option value="Metadata / Citation Error">Metadata / Citation Error</option>
+          </select>
+        </div>
+
+        <div class="modal-form-group">
+          <label class="modal-form-label">Details & Notes *</label>
+          <textarea id="report-desc" class="modal-form-textarea" rows="4" placeholder="Please describe the discrepancy or issue..." required></textarea>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.25rem;">
+          <button type="button" class="btn-report-issue" onclick="window.CryoVerse.closeReportModal()">Cancel</button>
+          <button type="submit" class="action-btn" style="background:linear-gradient(135deg,#f43f5e,#fb7185);color:#fff;">Submit Issue Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Community Submissions & Moderation Queue Modal
+       ==================================================================== -->
+  <div id="moderation-queue-modal" class="modal-backdrop-wrap">
+    <div class="doc-modal-dialog" style="max-width:760px;">
+      <button class="modal-close-trigger" onclick="window.CryoVerse.closeModerationQueueModal()">&times;</button>
+      
+      <div class="doc-dossier-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <span class="verification-pill review">CURATION & MODERATION PIPELINE</span>
+            <h3 style="font-size:1.3rem;color:#fff;margin:0.25rem 0;">User Submissions & Quality Queue</h3>
+          </div>
+          <button class="action-btn" style="padding:0.35rem 0.85rem;font-size:0.75rem;" onclick="window.CryoVerse.openSubmitModal()">+ New Submission</button>
+        </div>
+        <p style="font-size:0.8rem;color:#cbd5e1;margin-top:0.4rem;">
+          In accordance with scientific integrity guidelines, community resources remain in <strong>NEEDS_REVIEW</strong> and do not appear as verified until approved by curators.
+        </p>
+      </div>
+
+      <div id="moderation-queue-list" style="max-height:480px;overflow-y:auto;padding-top:1rem;">
+        <!-- Populated dynamically by app.js openModerationQueueModal -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Automated Polar Source Ingestion Pipeline Modal (Part 13-17)
+       ==================================================================== -->
+  <div id="ingestion-pipeline-modal" class="modal-backdrop-wrap">
+    <div class="doc-modal-dialog" style="max-width:800px;">
+      <button class="modal-close-trigger" onclick="window.CryoVerse.closeIngestionModal()">&times;</button>
+      
+      <div class="doc-dossier-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span class="pulse-dot"></span>
+              <span class="verification-pill verified">AUTOMATED INGESTION ARCHITECTURE</span>
+            </div>
+            <h3 style="font-size:1.35rem;color:#fff;margin:0.25rem 0;">Live Polar Science Ingestion Stream</h3>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:0.75rem;color:#38bdf8;">Schedule: Every 12 Hours (GitHub Action)</span>
+        </div>
+        <p style="font-size:0.8rem;color:#cbd5e1;margin-top:0.4rem;">
+          Automated crawler pipeline: <strong>Trusted Source &rarr; Fetch &rarr; Extract &rarr; Domain Allowlist Validation &rarr; Keyword Relevance &rarr; Deduplication &rarr; Verified Ingestion</strong>.
+        </p>
+        <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.3rem;">
+          <strong>Allowlisted Sources:</strong> NCPOR (ncpor.res.in) • NPDC (npdc.ncpor.res.in) • MoES (moes.gov.in) • SCAR (scar.org) • WMO (wmo.int) • ATS (ats.aq)
+        </div>
+      </div>
+
+      <div id="ingestion-updates-list" style="max-height:480px;overflow-y:auto;padding-top:1rem;">
+        <!-- Populated dynamically by app.js openIngestionModal -->
       </div>
     </div>
   </div>

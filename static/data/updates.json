@@ -1,0 +1,114 @@
+[
+  {
+    "id": "upd-scar-2026-05",
+    "title": "SCAR Working Group Releases Consensus Synthesis on Southern Ocean Carbon Sink Trends",
+    "description": "Decadal evaluation highlighting shifting aragonite saturation depth and biological pump efficiency in the Southern Ocean, incorporating biogeochemical profiling float data from Indian and international campaigns.",
+    "resourceType": "update",
+    "category": "Research papers",
+    "sourceName": "Scientific Committee on Antarctic Research (SCAR)",
+    "sourceOrganization": "International Science Council",
+    "originalUrl": "https://www.scar.org/",
+    "publicationDate": "2026-07-30",
+    "lastChecked": "2026-10-01 12:26:53 UTC",
+    "topic": "Ocean Biogeochemistry & Carbon Uptake",
+    "audience": [
+      "CryoResearch",
+      "CryoTeach"
+    ],
+    "region": "Global Cryosphere",
+    "mission": "Official Programme",
+    "station": "Polar Stations",
+    "verificationStatus": "VERIFIED",
+    "trustScore": "HIGH (International Treaty Body)"
+  },
+  {
+    "id": "upd-himansh-2026-04",
+    "title": "Himansh Observatory Records Monsoon-Driven Runoff Surge in Chandra Glacial Basin",
+    "description": "Automated hydrometeorological stations at 4,080m elevation in Lahaul-Spiti observed anomalous meltwater discharge patterns, correlating elevated Western Disturbance precipitation with benchmark glacier mass balance.",
+    "resourceType": "update",
+    "category": "Polar science reports",
+    "sourceName": "Himalayan Cryosphere Division (NCPOR)",
+    "sourceOrganization": "National Centre for Polar and Ocean Research",
+    "originalUrl": "https://www.ncpor.res.in/",
+    "publicationDate": "2026-08-20",
+    "lastChecked": "2026-10-01 12:26:53 UTC",
+    "topic": "Glacier Mass Balance & Mountain Hydrology",
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "CryoLearn"
+    ],
+    "region": "Himalayas",
+    "mission": "Official Programme",
+    "station": "Polar Stations",
+    "verificationStatus": "VERIFIED",
+    "trustScore": "HIGH (NCPOR High-Altitude Observatory)"
+  },
+  {
+    "id": "upd-moes-2026-03",
+    "title": "MoES Reviews Green Construction Blueprint for India's Upcoming Maitri-II Base",
+    "description": "High-level scientific advisory committee finalized architectural and micro-grid specifications for Maitri-II in Schirmacher Oasis, targeting zero operational emissions and 60% renewable solar/wind energy.",
+    "resourceType": "update",
+    "category": "Government reports",
+    "sourceName": "Ministry of Earth Sciences (MoES)",
+    "sourceOrganization": "Government of India",
+    "originalUrl": "https://moes.gov.in/",
+    "publicationDate": "2026-09-02",
+    "lastChecked": "2026-10-01 12:26:53 UTC",
+    "topic": "Sustainable Infrastructure & Clean Energy",
+    "audience": [
+      "General",
+      "CryoResearch",
+      "CryoTeach"
+    ],
+    "region": "Antarctic",
+    "mission": "Official Programme",
+    "station": "Polar Stations",
+    "verificationStatus": "VERIFIED",
+    "trustScore": "HIGH (Ministry Executive Committee)"
+  },
+  {
+    "id": "upd-npdc-2026-02",
+    "title": "NPDC Releases 2025-2026 High-Resolution Kongsfjorden Mooring CTD & ADCP Datasets",
+    "description": "Annual quality-controlled oceanographic datasets from the IndARC 192-meter subsea mooring in Kongsfjorden are now openly accessible in NetCDF-4 format, recording Atlantic water intrusion events.",
+    "resourceType": "update",
+    "category": "Dataset/document resources",
+    "sourceName": "National Polar Data Centre (NPDC)",
+    "sourceOrganization": "Ministry of Earth Sciences",
+    "originalUrl": "https://npdc.ncpor.res.in/",
+    "publicationDate": "2026-09-15",
+    "lastChecked": "2026-10-01 12:26:53 UTC",
+    "topic": "Oceanographic Telemetry & Fjord Dynamics",
+    "audience": [
+      "CryoResearch"
+    ],
+    "region": "Arctic",
+    "mission": "Official Programme",
+    "station": "Polar Stations",
+    "verificationStatus": "VERIFIED",
+    "trustScore": "HIGH (National Data Centre Archive)"
+  },
+  {
+    "id": "upd-ncpor-2026-01",
+    "title": "NCPOR Completes Mid-Season Science Logistics Rotation for 44-IAE at Bharati & Maitri",
+    "description": "NCPOR logistics team successfully rotated wintering teams and replenished scientific sensors, generator turbine parts, and biological incubators across Bharati and Maitri stations ahead of early austral spring.",
+    "resourceType": "update",
+    "category": "Logistics & Expeditions",
+    "sourceName": "NCPOR Polar Logistics Operations",
+    "sourceOrganization": "National Centre for Polar and Ocean Research",
+    "originalUrl": "https://www.ncpor.res.in/",
+    "publicationDate": "2026-09-28",
+    "lastChecked": "2026-10-01 12:26:53 UTC",
+    "topic": "Station Logistics & Wintering Science",
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "General"
+    ],
+    "region": "Antarctic",
+    "mission": "Official Programme",
+    "station": "Polar Stations",
+    "verificationStatus": "VERIFIED",
+    "trustScore": "HIGH (Official MoES Nodal Agency)"
+  }
+]

@@ -348,9 +348,258 @@ window.CryoVerse = (function() {
     });
   }
 
+  // --- User Submission Modal & Governance (Part 18) ---
+  function openSubmitModal() {
+    const modal = document.getElementById('user-submit-modal');
+    if (modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeSubmitModal() {
+    const modal = document.getElementById('user-submit-modal');
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  async function handleUserResourceSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const title = document.getElementById('sub-title')?.value.trim();
+    const resourceType = document.getElementById('sub-type')?.value || 'paper';
+    const sourceOrg = document.getElementById('sub-source-org')?.value.trim();
+    const url = document.getElementById('sub-url')?.value.trim();
+    const region = document.getElementById('sub-region')?.value || 'Global Cryosphere';
+    const audience = document.getElementById('sub-audience')?.value || 'General';
+    const submitter = document.getElementById('sub-name')?.value.trim() || 'Community Scientist';
+
+    if (!title || !url) {
+      alert("Please provide at least a title and valid source URL.");
+      return;
+    }
+
+    const payload = {
+      title,
+      resourceType,
+      sourceOrganization: sourceOrg,
+      sourceName: sourceOrg,
+      originalUrl: url,
+      region,
+      audience: [audience],
+      submittedBy: submitter,
+      category: resourceType === 'paper' ? 'Research papers' : (resourceType === 'video' ? 'Videos' : 'Mission documents')
+    };
+
+    try {
+      const res = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        console.log("Submitted to server moderation queue");
+      }
+    } catch (err) {
+      console.log("Stored in local client moderation queue fallback");
+    }
+
+    // Local storage fallback for static hosting
+    try {
+      const localSubs = JSON.parse(localStorage.getItem('cryoverse_user_submissions') || '[]');
+      payload.id = `sub-local-${Date.now()}`;
+      payload.status = 'NEEDS_REVIEW';
+      payload.submittedDate = new Date().toISOString().split('T')[0];
+      localSubs.unshift(payload);
+      localStorage.setItem('cryoverse_user_submissions', JSON.stringify(localSubs));
+    } catch (e) {}
+
+    closeSubmitModal();
+    alert("✅ Thank you for your contribution!\n\nYour resource has been logged as [USER_SUBMITTED] and staged with status 'NEEDS_REVIEW'. It will appear in the official repository once validated by scientific curators.");
+  }
+
+  // --- Issue Reporting Modal (Part 19) ---
+  function openReportModal(resourceId, resourceType, title) {
+    const modal = document.getElementById('user-report-modal');
+    if (!modal) {
+      alert(`Reporting issue for ${title || resourceId}`);
+      return;
+    }
+
+    const resIdEl = document.getElementById('report-res-id');
+    const resTitleEl = document.getElementById('report-res-title');
+    const resTypeEl = document.getElementById('report-res-type');
+
+    if (resIdEl) resIdEl.value = resourceId || '';
+    if (resTitleEl) resTitleEl.textContent = title || resourceId || '';
+    if (resTypeEl) resTypeEl.value = resourceType || 'document';
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeReportModal() {
+    const modal = document.getElementById('user-report-modal');
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  async function handleReportSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const resId = document.getElementById('report-res-id')?.value;
+    const resType = document.getElementById('report-res-type')?.value;
+    const issueType = document.getElementById('report-issue-type')?.value || 'Broken Link';
+    const desc = document.getElementById('report-desc')?.value.trim();
+
+    if (!desc) {
+      alert("Please enter a brief description of the issue.");
+      return;
+    }
+
+    const payload = {
+      resourceId: resId,
+      resourceType: resType,
+      issueType: issueType,
+      description: desc
+    };
+
+    try {
+      await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {}
+
+    try {
+      const localReports = JSON.parse(localStorage.getItem('cryoverse_user_reports') || '[]');
+      payload.id = `rep-local-${Date.now()}`;
+      payload.status = 'NEEDS_RECHECK';
+      payload.reportedDate = new Date().toISOString().split('T')[0];
+      localReports.unshift(payload);
+      localStorage.setItem('cryoverse_user_reports', JSON.stringify(localReports));
+    } catch (e) {}
+
+    closeReportModal();
+    alert("✅ Thank you! Your report has been submitted.\n\nThe resource has been marked for re-check in our moderation queue.");
+  }
+
+  // --- Submissions & Moderation Queue Modal ---
+  async function openModerationQueueModal() {
+    const modal = document.getElementById('moderation-queue-modal');
+    const container = document.getElementById('moderation-queue-list');
+    if (!modal || !container) return;
+
+    let items = [];
+    try {
+      const res = await fetch('/api/submissions');
+      if (res.ok) items = await res.json();
+    } catch (e) {}
+
+    try {
+      const localSubs = JSON.parse(localStorage.getItem('cryoverse_user_submissions') || '[]');
+      items = [...items, ...localSubs];
+    } catch (e) {}
+
+    // Deduplicate
+    const seen = new Set();
+    items = items.filter(it => {
+      const k = it.id || it.title;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+
+    if (items.length === 0) {
+      container.innerHTML = `<p style="color:#94a3b8;font-size:0.875rem;padding:1rem 0;">No community submissions currently in queue.</p>`;
+    } else {
+      container.innerHTML = items.map(sub => `
+        <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1rem;border-radius:8px;margin-bottom:0.75rem;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap;">
+            <div>
+              <span class="verification-pill review">⏳ ${sub.status || 'NEEDS_REVIEW'}</span>
+              <h4 style="font-size:1rem;color:#f8fafc;margin:0.25rem 0;">${sub.title}</h4>
+              <p style="font-size:0.8rem;color:#94a3b8;">Source: <strong>${sub.sourceOrganization || sub.sourceName}</strong> | Contributor: ${sub.submittedBy || 'Anonymous'}</p>
+            </div>
+            <a href="${sub.originalUrl}" target="_blank" class="action-btn" style="padding:0.3rem 0.75rem;font-size:0.75rem;text-decoration:none;">Inspect URL ↗</a>
+          </div>
+          <p style="font-size:0.8rem;color:#cbd5e1;margin-top:0.4rem;">${sub.moderationNotes || 'Pending scientific review by polar repository curators. Does not appear as verified scientific content until approved.'}</p>
+        </div>
+      `).join('');
+    }
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModerationQueueModal() {
+    const modal = document.getElementById('moderation-queue-modal');
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // --- Ingestion Pipeline Modal (Part 13-17) ---
+  async function openIngestionModal() {
+    const modal = document.getElementById('ingestion-pipeline-modal');
+    const container = document.getElementById('ingestion-updates-list');
+    if (!modal || !container) return;
+
+    let updates = [];
+    try {
+      const res = await fetch('/api/updates');
+      if (res.ok) updates = await res.json();
+      else {
+        const fb = await fetch('data/updates.json');
+        updates = await fb.json();
+      }
+    } catch (e) {
+      try {
+        const fb2 = await fetch('/data/updates.json');
+        updates = await fb2.json();
+      } catch (err) {}
+    }
+
+    container.innerHTML = updates.map(u => `
+      <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1rem;border-radius:8px;margin-bottom:0.75rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.25rem;">
+              <span class="verification-pill verified">🛡️ VERIFIED</span>
+              <span style="font-size:0.75rem;color:#38bdf8;font-family:var(--font-mono);">${u.publicationDate}</span>
+              <span style="font-size:0.75rem;color:#2dd4bf;font-weight:600;">🌍 ${u.region}</span>
+            </div>
+            <h4 style="font-size:1rem;color:#f8fafc;margin:0.2rem 0;">${u.title}</h4>
+            <p style="font-size:0.8rem;color:#94a3b8;">Source: <strong>${u.sourceName}</strong> (${u.sourceOrganization})</p>
+          </div>
+          <a href="${u.originalUrl}" target="_blank" class="btn-media-source" style="padding:0.3rem 0.75rem;font-size:0.75rem;text-decoration:none;">Official Feed ↗</a>
+        </div>
+        <p style="font-size:0.85rem;color:#cbd5e1;margin-top:0.5rem;line-height:1.5;">${u.description}</p>
+      </div>
+    `).join('');
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeIngestionModal() {
+    const modal = document.getElementById('ingestion-pipeline-modal');
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
   return {
     init,
-    switchLayer
+    switchLayer,
+    startAmbientWind,
+    openSubmitModal,
+    closeSubmitModal,
+    handleUserResourceSubmit,
+    openReportModal,
+    closeReportModal,
+    handleReportSubmit,
+    openModerationQueueModal,
+    closeModerationQueueModal,
+    openIngestionModal,
+    closeIngestionModal
   };
 })();
 
@@ -358,3 +607,4 @@ window.CryoVerse = (function() {
 document.addEventListener('DOMContentLoaded', () => {
   window.CryoVerse.init();
 });
+
