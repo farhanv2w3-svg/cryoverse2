@@ -183,7 +183,7 @@ window.CryoMedia = (function() {
       'Satellite / polar imagery',
       'Audio / interviews',
       'Mission media'
-    ];
+    ].filter(cat => cat === 'all' || mediaItems.some(item => item.category === cat));
 
     container.innerHTML = categories.map(cat => {
       const count = cat === 'all' 
