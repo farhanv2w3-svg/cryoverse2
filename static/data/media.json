@@ -644,5 +644,45 @@
       "Maitri",
       "Schirmacher"
     ]
+  },
+  {
+    "id": "med-p-ncpor-himadri",
+    "title": "Himadri Station in Winter",
+    "category": "Photos",
+    "resourceType": "photo",
+    "sourceName": "NCPOR Himadri Station page",
+    "sourceOrganization": "National Centre for Polar and Ocean Research, Ministry of Earth Sciences, Government of India",
+    "source": "NCPOR",
+    "description": "Himadri, India's Arctic research station at Ny-Ålesund, Svalbard, shown during the winter season.",
+    "thumbnail": "https://ncpor.res.in/files/Arctic%20web%20update%20pictures/Himadri-1.JPG",
+    "high_res": "https://ncpor.res.in/files/Arctic%20web%20update%20pictures/Himadri-1.JPG",
+    "originalUrl": "https://ncpor.res.in/files/Arctic%20web%20update%20pictures/Himadri-1.JPG",
+    "external_url": "https://ncpor.res.in/pages/view/340-himadristation",
+    "lastChecked": "2026-10-02",
+    "verificationStatus": "VERIFIED",
+    "topic": "Arctic research station",
+    "region": "Ny-Ålesund, Svalbard, Arctic",
+    "station": "Himadri",
+    "tags": ["NCPOR", "Himadri", "Arctic", "Research station", "Winter"]
+  },
+  {
+    "id": "med-p-ncpor-bharati",
+    "title": "Bharati Research Station",
+    "category": "Photos",
+    "resourceType": "photo",
+    "sourceName": "NCPOR Bharati Station page",
+    "sourceOrganization": "National Centre for Polar and Ocean Research, Ministry of Earth Sciences, Government of India",
+    "source": "NCPOR",
+    "description": "Bharati, the Indian Antarctic research station at Larsemann Hills, Antarctica.",
+    "thumbnail": "https://ncpor.res.in/files/images/Bharati%20(2).jpg",
+    "high_res": "https://ncpor.res.in/files/images/Bharati%20(2).jpg",
+    "originalUrl": "https://ncpor.res.in/files/images/Bharati%20(2).jpg",
+    "external_url": "https://ncpor.res.in/pages/view/260/257-bharti",
+    "lastChecked": "2026-10-02",
+    "verificationStatus": "VERIFIED",
+    "topic": "Antarctic research station",
+    "region": "Larsemann Hills, Antarctica",
+    "station": "Bharati",
+    "tags": ["NCPOR", "Bharati", "Antarctica", "Research station"]
   }
 ]
