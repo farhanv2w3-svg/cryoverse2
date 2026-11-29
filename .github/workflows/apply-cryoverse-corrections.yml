@@ -8,9 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and apply content corrections
+      - name: Apply content corrections
         run: |
-          base64 -d apply_cryoverse_changes.py.b64 | gunzip > /tmp/apply_cryoverse_changes.py
+          gunzip -c apply_cryoverse_changes.py.b64 > /tmp/apply_cryoverse_changes.py
           echo "bb9f0c95124c66c97e51aed44439eb0f55798ad030fea9318ac86b8bd2cb9f17  /tmp/apply_cryoverse_changes.py" | sha256sum -c -
           python3 /tmp/apply_cryoverse_changes.py
           rm -f static/docs/*.pdf
