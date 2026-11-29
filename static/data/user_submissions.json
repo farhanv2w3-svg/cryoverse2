@@ -13,18 +13,21 @@
       "status": "NEEDS_REVIEW",
       "moderationNotes": "Pending verification by NCPOR Glaciology review board. Domain is official autonomous institute under DST.",
       "region": "Himalayas",
-      "audience": ["CryoResearch"]
+      "audience": [
+        "CryoResearch"
+      ]
     }
   ],
   "reports": [
     {
       "id": "rep-001",
-      "resourceId": "doc-08",
+      "resourceId": "doc-antarctic-treaty-1959",
       "resourceType": "document",
       "issueType": "Citation Format Update",
       "description": "Please ensure ATCM XLV Working Paper number WP-018 is highlighted in APA citation output.",
       "reportedDate": "2026-09-18",
-      "status": "RESOLVED"
+      "status": "RESOLVED",
+      "moderationNote": "Re-linked to the current Antarctic Treaty document card after the document catalogue rebuild."
     }
   ]
 }

@@ -274,7 +274,7 @@ window.CryoDocuments = (function() {
           <div class="doc-card-body">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;gap:0.4rem;">
               ${isVerified ? `
-                <span class="verification-pill verified" title="Source verified under NCPOR/MoES scientific repository standards">
+                <span class="verification-pill verified" title="Publisher, title and release details verified for this source document">
                   🛡️ VERIFIED
                 </span>
               ` : `
@@ -337,7 +337,7 @@ window.CryoDocuments = (function() {
 
               <div class="doc-action-links">
                 ${doc.file_url ? `
-                  <a href="${doc.file_url}" download target="_blank" rel="noopener noreferrer" class="btn-doc-pdf" title="Download Verified PDF File">
+                  <a href="${doc.file_url}" download target="_blank" rel="noopener noreferrer" class="btn-doc-pdf" title="Download original publisher PDF">
                     📥 PDF
                   </a>
                 ` : ''}
@@ -434,14 +434,16 @@ window.CryoDocuments = (function() {
     if (pdfContainer) {
       if (doc.file_url) {
         pdfContainer.style.display = 'block';
-        // Normalize path: ensure leading / for absolute URL resolution
-        const pdfAbsUrl = doc.file_url.startsWith('/') ? doc.file_url : '/' + doc.file_url;
+        // Normalize path: keep publisher http(s) URLs, otherwise resolve locally
+        const pdfAbsUrl = /^https?:\/\//i.test(doc.file_url)
+          ? doc.file_url
+          : (doc.file_url.startsWith('/') ? doc.file_url : '/' + doc.file_url);
         pdfContainer.innerHTML = `
           <div style="background:rgba(15,23,42,0.9);padding:0.6rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;gap:0.5rem;">
             <div style="font-size:0.8rem;color:#38bdf8;font-weight:600;display:flex;align-items:center;gap:0.4rem;">
-              <span>📄 CryoVerse Reference Summary PDF</span>
+              <span>📄 Original Publisher PDF</span>
               <span style="font-size:0.7rem;color:#34d399;background:rgba(52,211,153,0.1);padding:0.1rem 0.4rem;border-radius:4px;">🛡️ VERIFIED</span>
-              <span style="font-size:0.68rem;color:#94a3b8;background:rgba(148,163,184,0.1);padding:0.1rem 0.4rem;border-radius:4px;" title="Structured summary document generated from verified source metadata">Summary Document</span>
+              <span style="font-size:0.68rem;color:#94a3b8;background:rgba(148,163,184,0.1);padding:0.1rem 0.4rem;border-radius:4px;" title="Unmodified PDF published by the issuing institution">Publisher Document</span>
             </div>
             <div style="display:flex;gap:0.5rem;">
               <a href="${pdfAbsUrl}" target="_blank" rel="noopener noreferrer" class="action-btn" style="padding:0.25rem 0.65rem;font-size:0.75rem;text-decoration:none;">
@@ -472,7 +474,9 @@ window.CryoDocuments = (function() {
 
     if (pdfBtn) {
       if (doc.file_url) {
-        const pdfAbsoluteUrl = doc.file_url.startsWith('/') ? doc.file_url : '/' + doc.file_url;
+        const pdfAbsoluteUrl = /^https?:\/\//i.test(doc.file_url)
+          ? doc.file_url
+          : (doc.file_url.startsWith('/') ? doc.file_url : '/' + doc.file_url);
         pdfBtn.href = pdfAbsoluteUrl;
         pdfBtn.setAttribute('download', doc.id + '.pdf');
         pdfBtn.target = '_blank';

@@ -69,7 +69,7 @@ window.CryoResearch = (function() {
       <tr>
         <td>
           <div style="font-weight:700;color:#f8fafc;font-size:0.9rem;">${d.title}</div>
-          <div style="font-size:0.75rem;color:#38bdf8;">${d.station_name} | ${d.doi}</div>
+          <div style="font-size:0.75rem;color:#38bdf8;">${d.station_name} | ${d.doi ? d.doi : 'No DOI — illustrative sample'}</div>
         </td>
         <td><span style="background:rgba(255,255,255,0.06);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.75rem;">${d.category}</span></td>
         <td>
@@ -80,7 +80,7 @@ window.CryoResearch = (function() {
           <span style="color:#34d399;font-size:0.75rem;font-weight:600;">${d.access}</span>
         </td>
         <td>
-          <button onclick="window.CryoResearch.exportDatasetCSV('${d.id}')" class="btn-csv" title="Download sample records in CSV format">
+          <button onclick="window.CryoResearch.exportDatasetCSV('${d.id}')" class="btn-csv" title="Download simulated sample records (teaching example, not observations)">
             📥 CSV Export
           </button>
         </td>
@@ -95,7 +95,7 @@ window.CryoResearch = (function() {
     // Try backend export first, or construct CSV in browser
     const samples = dataset.sample_data || [];
     if (!samples || samples.length === 0) {
-      alert("Sample data not available for this dataset.");
+      alert("No sample rows are available for this illustrative dataset.");
       return;
     }
 

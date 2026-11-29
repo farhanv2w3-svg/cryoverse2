@@ -15,12 +15,12 @@ window.CryoLearn = (function() {
   let userBadges = new Set(['novice']);
 
   const ICE_CORE_STAGES = [
-    { depthMax: 50, ageYears: "Recent (0 - 150 yrs)", co2: 424, tempAnomaly: "+1.3°C", era: "Anthropocene", note: "Modern industrial era; atmospheric CO2 has spiked to unprecedented peaks (424 ppm)." },
-    { depthMax: 200, ageYears: "1,000 yrs BP", co2: 280, tempAnomaly: "+0.1°C", era: "Medieval Climate Anomaly", note: "Pre-industrial baseline; atmospheric carbon was balanced around 280 ppm." },
-    { depthMax: 600, ageYears: "12,000 yrs BP", co2: 260, tempAnomaly: "-2.5°C", era: "End of Last Glacial Period (Younger Dryas)", note: "Transition out of the last Ice Age; glaciers began extensive global retreat." },
-    { depthMax: 1200, ageYears: "21,000 yrs BP", co2: 190, tempAnomaly: "-6.2°C", era: "Last Glacial Maximum (LGM)", note: "Massive ice sheets covered North America and Eurasia. Sea levels were 125 meters lower!" },
-    { depthMax: 2000, ageYears: "125,000 yrs BP", co2: 290, tempAnomaly: "+2.0°C", era: "Eemian Interglacial", note: "Warm period before the last ice age; sea levels were 6-9 meters higher than today." },
-    { depthMax: 3200, ageYears: "800,000 yrs BP", co2: 185, tempAnomaly: "-7.5°C", era: "Mid-Pleistocene Glacial Epoch", note: "Deepest Antarctic ice records drilled at EPICA Dome C; shows repeating 100,000-year Milankovitch cycles." }
+    { depthMax: 50, ageYears: "Illustrative: Recent (0 - 150 yrs)", co2: 424, tempAnomaly: "+1.3°C", era: "Anthropocene", note: "Modern industrial era; atmospheric CO2 has spiked to unprecedented peaks (424 ppm)." },
+    { depthMax: 200, ageYears: "Illustrative: 1,000 yrs BP", co2: 280, tempAnomaly: "+0.1°C", era: "Medieval Climate Anomaly", note: "Pre-industrial baseline; atmospheric carbon was balanced around 280 ppm." },
+    { depthMax: 600, ageYears: "Illustrative: 12,000 yrs BP", co2: 260, tempAnomaly: "-2.5°C", era: "End of Last Glacial Period (Younger Dryas)", note: "Transition out of the last Ice Age; glaciers began extensive global retreat." },
+    { depthMax: 1200, ageYears: "Illustrative: 21,000 yrs BP", co2: 190, tempAnomaly: "-6.2°C", era: "Last Glacial Maximum (LGM)", note: "Massive ice sheets covered North America and Eurasia. Sea levels were 125 meters lower!" },
+    { depthMax: 2000, ageYears: "Illustrative: 125,000 yrs BP", co2: 290, tempAnomaly: "+2.0°C", era: "Eemian Interglacial", note: "Warm period before the last ice age; sea levels were 6-9 meters higher than today." },
+    { depthMax: 3200, ageYears: "Illustrative: 800,000 yrs BP", co2: 185, tempAnomaly: "-7.5°C", era: "Mid-Pleistocene Glacial Epoch", note: "Deepest Antarctic ice records drilled at EPICA Dome C; shows repeating 100,000-year Milankovitch cycles." }
   ];
 
   async function init() {
@@ -237,9 +237,9 @@ window.CryoLearn = (function() {
       },
       {
         name: "Planococcus antarcticus (Extremophile Bacteria)",
-        realm: "Schirmacher Oasis",
+        realm: "McMurdo Sound (type locality)",
         icon: "🔬",
-        adaptation: "Discovered by Indian scientists near Maitri Station; synthesizes cold-active polyunsaturated fatty acids and antifreeze enzymes.",
+        adaptation: "A cold-adapted bacterium described from Antarctic coastal seawater near McMurdo Sound and studied for its cold-active enzymes. The similar species Planococcus maitriensis was described from the Schirmacher Oasis near Maitri.",
         status: "Scientific Specimen"
       }
     ];

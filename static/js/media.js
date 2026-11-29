@@ -323,7 +323,7 @@ window.CryoMedia = (function() {
           <div class="media-card-body">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;gap:0.5rem;flex-wrap:wrap;">
               ${isVerified ? `
-                <span class="verification-pill verified" title="Source verified under NCPOR/MoES scientific repository standards">
+                <span class="verification-pill verified" title="Original source, image credit and publication details verified">
                   🛡️ VERIFIED
                 </span>
               ` : `

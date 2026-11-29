@@ -4,22 +4,45 @@
     "name": "Himadri Research Station",
     "region": "arctic",
     "category": "Permanent Arctic Station",
-    "coordinates": [78.9236, 11.9281],
+    "coordinates": [
+      78.9236,
+      11.9281
+    ],
     "elevation": "12 m above sea level",
     "established": 2008,
     "status": "Operational (Year-Round)",
     "location": "Ny-Ålesund, Spitsbergen, Svalbard, Norway (78°55′N, 11°56′E)",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "India's Gateway to the Northern Cryosphere & Arctic Amplification",
-    "image": "https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1000&q=80",
+    "image": "https://ncpor.res.in/files/Arctic%20web%20update%20pictures/Himadri-1.JPG",
     "overview": "Inaugurated on July 1, 2008, Himadri is India's dedicated Arctic research station located in the international science settlement of Ny-Ålesund in the high Arctic Svalbard archipelago. It positions India among an elite group of nations conducting year-round polar research, investigating teleconnections between Arctic ice melts and the variability of the Indian Monsoon.",
     "past_research": {
       "milestones": [
-        {"year": 2007, "title": "First Indian Arctic Expedition", "desc": "India launched its maiden scientific expedition to the Arctic in August 2007, deploying scientists from premier Indian institutions to initiate atmospheric and biological surveys."},
-        {"year": 2008, "title": "Inauguration of Himadri", "desc": "Station officially commissioned on July 1, 2008 by Union Minister Kapil Sibal, establishing permanent laboratory and residential facilities at Ny-Ålesund."},
-        {"year": 2013, "title": "Arctic Council Observer Status", "desc": "India granted permanent Observer status in the Arctic Council at Kiruna, Sweden, acknowledging Himadri's scientific rigor and contributions."},
-        {"year": 2014, "title": "Deployment of IndARC", "desc": "Tethered India's first multi-sensor underwater moored observatory in Kongsfjorden fjord."},
-        {"year": 2023, "title": "First Year-Round Arctic Wintering", "desc": "India initiated permanent winter operations at Himadri, with scientists staying through the 4-month continuous Arctic polar night to monitor wintertime warming."}
+        {
+          "year": 2007,
+          "title": "First Indian Arctic Expedition",
+          "desc": "India launched its maiden scientific expedition to the Arctic in August 2007, deploying scientists from premier Indian institutions to initiate atmospheric and biological surveys."
+        },
+        {
+          "year": 2008,
+          "title": "Inauguration of Himadri",
+          "desc": "Station officially commissioned on July 1, 2008 by Union Minister Kapil Sibal, establishing permanent laboratory and residential facilities at Ny-Ålesund."
+        },
+        {
+          "year": 2013,
+          "title": "Arctic Council Observer Status",
+          "desc": "India granted permanent Observer status in the Arctic Council at Kiruna, Sweden, acknowledging Himadri's scientific rigor and contributions."
+        },
+        {
+          "year": 2014,
+          "title": "Deployment of IndARC",
+          "desc": "Tethered India's first multi-sensor underwater moored observatory in Kongsfjorden fjord."
+        },
+        {
+          "year": 2023,
+          "title": "First Year-Round Arctic Wintering",
+          "desc": "India initiated permanent winter operations at Himadri, with scientists staying through the 4-month continuous Arctic polar night to monitor wintertime warming."
+        }
       ],
       "discoveries": "Discovered novel psychrophilic (cold-tolerant) bacterial and micro-algal strains producing unique cold-active enzymes; established baseline measurements of Arctic aerosol optical depth and black carbon transport from lower latitudes."
     },
@@ -38,7 +61,14 @@
         "Microtops II Sunphotometer & Ozonometer",
         "Wide-range particle spectrometer (WPS) and Scanning Mobility Particle Sizer (SMPS)"
       ],
-      "participating_institutes": ["NCPOR (Goa)", "Indian Institute of Science (IISc)", "IIT Bombay", "IIT Delhi", "National Physical Laboratory (NPL)", "Bhabha Atomic Research Centre (BARC)"]
+      "participating_institutes": [
+        "NCPOR (Goa)",
+        "Indian Institute of Science (IISc)",
+        "IIT Bombay",
+        "IIT Delhi",
+        "National Physical Laboratory (NPL)",
+        "Bhabha Atomic Research Centre (BARC)"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -62,28 +92,49 @@
       "ozone": 348,
       "solar_radiation": 42.1,
       "status_text": "Active Wintering Experimentation Phase"
-    }
+    },
+    "imageSourceUrl": "https://ncpor.res.in/pages/view/340-himadristation",
+    "imageCredit": "NCPOR, Ministry of Earth Sciences"
   },
   {
     "id": "bharati",
     "name": "Bharati Research Station",
     "region": "antarctic",
     "category": "State-of-the-Art Antarctic Base",
-    "coordinates": [-69.4078, 76.1872],
+    "coordinates": [
+      -69.4078,
+      76.1872
+    ],
     "elevation": "35 m above sea level",
     "established": 2012,
     "status": "Operational (Year-Round)",
     "location": "Larsemann Hills, East Antarctica (69°24′S, 76°11′E)",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "India's Modern Architectural & Scientific Marvel in East Antarctica",
-    "image": "https://images.unsplash.com/photo-1548777123-e216912df7d8?auto=format&fit=crop&w=1000&q=80",
+    "image": "https://ncpor.res.in/files/images/Bharati%20(2).jpg",
     "overview": "Commissioned on March 18, 2012, Bharati is India's 3rd Antarctic base and its most advanced research outpost. Built from 134 prefabricated shipping containers clad in an aerodynamic composite shell to survive 300 km/h katabatic winds and -45°C temperatures, Bharati serves as an international hub for solid Earth geosciences, satellite telemetry, and atmospheric physics.",
     "past_research": {
       "milestones": [
-        {"year": 2006, "title": "Site Selection", "desc": "25th Indian Antarctic Expedition surveyed multiple promontories in the Larsemann Hills, selecting a rocky coastal promontory flanked by Quilty Bay and Thala Fjord."},
-        {"year": 2010, "title": "Zero-Impact Construction", "desc": "Construction commenced under strict environmental protocols (Comprehensive Environmental Evaluation - CEE) to avoid irreversible impact on fragile periglacial moss communities."},
-        {"year": 2012, "title": "Official Commissioning", "desc": "Bharati inaugurated on March 18, 2012, elevating India into a premier position with two active Antarctic stations simultaneously."},
-        {"year": 2015, "title": "Dedicated Satellite Earth Station", "desc": "ISRO Ground Station for Earth Observation Satellites (AGEOS) commissioned at Bharati to downlink satellite imagery from IRS, Cartosat, and RISAT constellations in real time."}
+        {
+          "year": 2006,
+          "title": "Site Selection",
+          "desc": "25th Indian Antarctic Expedition surveyed multiple promontories in the Larsemann Hills, selecting a rocky coastal promontory flanked by Quilty Bay and Thala Fjord."
+        },
+        {
+          "year": 2010,
+          "title": "Zero-Impact Construction",
+          "desc": "Construction commenced under strict environmental protocols (Comprehensive Environmental Evaluation - CEE) to avoid irreversible impact on fragile periglacial moss communities."
+        },
+        {
+          "year": 2012,
+          "title": "Official Commissioning",
+          "desc": "Bharati inaugurated on March 18, 2012, elevating India into a premier position with two active Antarctic stations simultaneously."
+        },
+        {
+          "year": 2015,
+          "title": "Dedicated Satellite Earth Station",
+          "desc": "ISRO Ground Station for Earth Observation Satellites (AGEOS) commissioned at Bharati to downlink satellite imagery from IRS, Cartosat, and RISAT constellations in real time."
+        }
       ],
       "discoveries": "Critical evidence for the paleogeographic fit between Greater India, Madagascar, and East Antarctica within the prehistoric supercontinent Gondwana, through deep crustal petrology and radiometric dating."
     },
@@ -102,7 +153,13 @@
         "Dual-frequency geodetic GNSS receiver for Antarctic plate tectonic velocity monitoring",
         "Automated Weather Station (AWS) and boundary-layer sodar"
       ],
-      "participating_institutes": ["NCPOR", "ISRO (NRSC)", "Geological Survey of India (GSI)", "National Geophysical Research Institute (NGRI)", "Indian Institute of Geomagnetism (IIG)"]
+      "participating_institutes": [
+        "NCPOR",
+        "ISRO (NRSC)",
+        "Geological Survey of India (GSI)",
+        "National Geophysical Research Institute (NGRI)",
+        "Indian Institute of Geomagnetism (IIG)"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -125,28 +182,49 @@
       "ozone": 275,
       "solar_radiation": 18.5,
       "status_text": "ISRO Ground Station 24/7 Uplink Nominal"
-    }
+    },
+    "imageSourceUrl": "https://ncpor.res.in/pages/view/260/257-bharti",
+    "imageCredit": "NCPOR, Ministry of Earth Sciences"
   },
   {
     "id": "maitri",
     "name": "Maitri Research Station",
     "region": "antarctic",
     "category": "Permanent Inland Antarctic Station",
-    "coordinates": [-70.7658, 11.7358],
+    "coordinates": [
+      -70.7658,
+      11.7358
+    ],
     "elevation": "117 m above sea level",
     "established": 1989,
     "status": "Operational (Year-Round)",
     "location": "Schirmacher Oasis, Queen Maud Land, Antarctica (70°46′S, 11°44′E)",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "The Workhorse of Indian Antarctic Science for over 35 Years",
-    "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80",
+    "image": "https://ncpor.res.in/files/images/Maitri.jpg",
     "overview": "Established in 1989 on the rocky, ice-free plateau of the Schirmacher Oasis, Maitri is India's second permanent Antarctic station. Nestled beside the pristine freshwater Lake Priyadarshini, Maitri has operated uninterrupted for over three and a half decades, serving as India's premier observatory for geomagnetism, atmospheric sciences, glaciology, and human physiology.",
     "past_research": {
       "milestones": [
-        {"year": 1988, "title": "Station Foundation", "desc": "Site surveyed during the 7th Indian Antarctic Expedition. Construction began on a rocky outcrop free of moving ice sheets to ensure decades of structural longevity."},
-        {"year": 1989, "title": "Dedication to the Nation", "desc": "Completed in 1989 by the 8th Expedition; named 'Maitri' (Friendship), becoming India's primary permanent wintering observatory after Dakshin Gangotri."},
-        {"year": 1994, "title": "Lake Priyadarshini Protection", "desc": "Advanced biological water treatment plant installed to preserve Lake Priyadarshini as a designated Specially Protected Area under the Antarctic Treaty."},
-        {"year": 2005, "title": "Deep Ice Coring Initiatives", "desc": "Drilled shallow and medium-depth ice cores in the coastal polar ice cap, revealing 1,000-year records of monsoonal climate shifts and volcanic eruptions."}
+        {
+          "year": 1988,
+          "title": "Station Foundation",
+          "desc": "Site surveyed during the 7th Indian Antarctic Expedition. Construction began on a rocky outcrop free of moving ice sheets to ensure decades of structural longevity."
+        },
+        {
+          "year": 1989,
+          "title": "Dedication to the Nation",
+          "desc": "Completed in 1989 by the 8th Expedition; named 'Maitri' (Friendship), becoming India's primary permanent wintering observatory after Dakshin Gangotri."
+        },
+        {
+          "year": 1994,
+          "title": "Lake Priyadarshini Protection",
+          "desc": "Advanced biological water treatment plant installed to preserve Lake Priyadarshini as a designated Specially Protected Area under the Antarctic Treaty."
+        },
+        {
+          "year": 2005,
+          "title": "Deep Ice Coring Initiatives",
+          "desc": "Drilled shallow and medium-depth ice cores in the coastal polar ice cap, revealing 1,000-year records of monsoonal climate shifts and volcanic eruptions."
+        }
       ],
       "discoveries": "Identified endemic lichen species (e.g. Buellia sp., Xanthoria elegans) capable of surviving extreme desiccation and UV radiation; tracked historic fluctuations of the Antarctic Ozone Hole since the late 1980s."
     },
@@ -165,7 +243,13 @@
         "Seismic station equipped with Geotech broadband seismometer",
         "Automatic Weather Station logging temperature, wind vectors, and snow drift"
       ],
-      "participating_institutes": ["NCPOR", "Indian Institute of Geomagnetism (IIG)", "India Meteorological Department (IMD)", "Defence Institute of Physiology and Allied Sciences (DIPAS - DRDO)", "Survey of India"]
+      "participating_institutes": [
+        "NCPOR",
+        "Indian Institute of Geomagnetism (IIG)",
+        "India Meteorological Department (IMD)",
+        "Defence Institute of Physiology and Allied Sciences (DIPAS - DRDO)",
+        "Survey of India"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -188,29 +272,53 @@
       "ozone": 268,
       "solar_radiation": 12.0,
       "status_text": "Winter Scientific Observatories Fully Operational"
-    }
+    },
+    "imageSourceUrl": "https://ncpor.res.in/pages/view/259/256-maitri",
+    "imageCredit": "NCPOR, Ministry of Earth Sciences"
   },
   {
     "id": "dakshin_gangotri",
     "name": "Dakshin Gangotri (Historical)",
     "region": "antarctic",
     "category": "First Indian Antarctic Base",
-    "coordinates": [-70.0936, 12.0000],
+    "coordinates": [
+      -70.0936,
+      12.0
+    ],
     "elevation": "Ice Shelf Surface",
     "established": 1983,
     "status": "Decommissioned (Historic Site & Monument HSM-44)",
     "location": "Princess Astrid Coast, Queen Maud Land, Antarctica (70°05′S, 12°00′E)",
     "operatedBy": "Department of Ocean Development / MoES (Historic Status)",
     "tagline": "The Historic Pioneer that Placed India on the Polar Map",
-    "image": "https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1000&q=80",
     "overview": "Erected in an astonishing 60-day summer sprint during the 3rd Indian Antarctic Expedition (1983-84) led by Dr. Harsh K. Gupta, Dakshin Gangotri was India's first permanent scientific research station in Antarctica. Constructed on the floating ice shelf, it housed the historic first Indian wintering team in 1984. By 1990, drifting snow had buried the structure, leading to its decommissioning and declaration as an internationally protected Antarctic Historic Site and Monument (HSM-44).",
     "past_research": {
       "milestones": [
-        {"year": 1981, "title": "Maiden Antarctic Expedition", "desc": "Led by Dr. S.Z. Qasim, the first Indian expedition set foot on Antarctica on January 9, 1982, demonstrating India's polar capability."},
-        {"year": 1983, "title": "Antarctic Treaty Signatory", "desc": "India acceded to the Antarctic Treaty in August 1983 and was granted consultative status in September 1983."},
-        {"year": 1983, "title": "Rapid Erection of Dakshin Gangotri", "desc": "Constructed between December 1983 and February 1984 using prefabricated wooden/steel modular structures manufactured in India."},
-        {"year": 1984, "title": "First Wintering Team", "desc": "A courageous 12-member Indian team led by Lt. Col. Satya Swarup Sharma survived the fierce Antarctic winter of 1984."},
-        {"year": 1990, "title": "Decommissioning & Heritage Status", "desc": "Submerged beneath 8 meters of snow due to ice shelf subsidence; decommissioned in 1990 and preserved as a historic monument."}
+        {
+          "year": 1981,
+          "title": "Maiden Antarctic Expedition",
+          "desc": "Led by Dr. S.Z. Qasim, the first Indian expedition set foot on Antarctica on January 9, 1982, demonstrating India's polar capability."
+        },
+        {
+          "year": 1983,
+          "title": "Antarctic Treaty Signatory",
+          "desc": "India acceded to the Antarctic Treaty in August 1983 and was granted consultative status in September 1983."
+        },
+        {
+          "year": 1983,
+          "title": "Rapid Erection of Dakshin Gangotri",
+          "desc": "Constructed between December 1983 and February 1984 using prefabricated wooden/steel modular structures manufactured in India."
+        },
+        {
+          "year": 1984,
+          "title": "First Wintering Team",
+          "desc": "A courageous 12-member Indian team led by Lt. Col. Satya Swarup Sharma survived the fierce Antarctic winter of 1984."
+        },
+        {
+          "year": 1990,
+          "title": "Decommissioning & Heritage Status",
+          "desc": "Submerged beneath 8 meters of snow due to ice shelf subsidence; decommissioned in 1990 and preserved as a historic monument."
+        }
       ],
       "discoveries": "Conducted the first continuous Indian meteorological and magnetic observations in Antarctica; established baseline radiometric records and mapped ice-shelf flow dynamics."
     },
@@ -220,8 +328,15 @@
         "Occasional summer visits by Indian expedition teams to verify heritage marker integrity.",
         "Geodetic markers measuring the northward movement of the ice shelf carrying the submerged station towards the Southern Ocean."
       ],
-      "active_instruments": ["GPS benchmark monument", "Historical memorial plaque"],
-      "participating_institutes": ["NCPOR", "Survey of India", "Indian Army Engineers (Corps of Engineers)"]
+      "active_instruments": [
+        "GPS benchmark monument",
+        "Historical memorial plaque"
+      ],
+      "participating_institutes": [
+        "NCPOR",
+        "Survey of India",
+        "Indian Army Engineers (Corps of Engineers)"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -250,20 +365,34 @@
     "name": "IndARC Moored Observatory",
     "region": "arctic",
     "category": "Subsurface Ocean Mooring",
-    "coordinates": [78.9500, 12.0167],
+    "coordinates": [
+      78.95,
+      12.0167
+    ],
     "elevation": "-192 m underwater (Sub-surface)",
     "established": 2014,
     "status": "Operational (Continuous Subsea Profiling)",
     "location": "Kongsfjorden, Svalbard, Arctic Ocean (78°57′N, 12°01′E)",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "India's Underwater Eye in the High Arctic Fjord",
-    "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80",
     "overview": "Deployed on July 23, 2014, IndARC is India's first multi-sensor underwater moored observatory in the Arctic. Anchored at a depth of 192 meters in the glacial fjord of Kongsfjorden, midway between the open Arctic Ocean and interior tidewater glaciers, IndARC gathers round-the-clock oceanographic data even when the fjord surface freezes solid during polar winter.",
     "past_research": {
       "milestones": [
-        {"year": 2014, "title": "Maiden Subsea Mooring", "desc": "India successfully engineered and moored IndARC at 192m depth, utilizing acoustic releases and subsurface flotation buoys."},
-        {"year": 2015, "title": "First Full Annual Cycle Data", "desc": "Retrieved the first unbroken 365-day time series of temperature, salinity, and current velocity from the Arctic seabed."},
-        {"year": 2018, "title": "Upgraded Biogeochemical Sensors", "desc": "Integrated advanced optical dissolved oxygen, chlorophyll fluorometers, and ambient noise hydrophones to capture marine bioacoustics."}
+        {
+          "year": 2014,
+          "title": "Maiden Subsea Mooring",
+          "desc": "India successfully engineered and moored IndARC at 192m depth, utilizing acoustic releases and subsurface flotation buoys."
+        },
+        {
+          "year": 2015,
+          "title": "First Full Annual Cycle Data",
+          "desc": "Retrieved the first unbroken 365-day time series of temperature, salinity, and current velocity from the Arctic seabed."
+        },
+        {
+          "year": 2018,
+          "title": "Upgraded Biogeochemical Sensors",
+          "desc": "Integrated advanced optical dissolved oxygen, chlorophyll fluorometers, and ambient noise hydrophones to capture marine bioacoustics."
+        }
       ],
       "discoveries": "Documented pulsed intrusions of warm, saline Atlantic water (West Spitsbergen Current) overriding cold Arctic waters inside Kongsfjorden, directly altering winter ice formation and triggering anomalous warm spells."
     },
@@ -281,7 +410,12 @@
         "Chlorophyll fluorescence sensors measuring marine primary productivity",
         "Acoustic release transponders for deployment and retrieval"
       ],
-      "participating_institutes": ["NCPOR (Goa)", "National Institute of Oceanography (NIO)", "National Institute of Ocean Technology (NIOT)", "Norwegian Polar Institute (NPI)"]
+      "participating_institutes": [
+        "NCPOR (Goa)",
+        "National Institute of Oceanography (NIO)",
+        "National Institute of Ocean Technology (NIOT)",
+        "Norwegian Polar Institute (NPI)"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -311,20 +445,34 @@
     "name": "Gruvebadet Atmospheric Laboratory",
     "region": "arctic",
     "category": "Specialized Aerosol Observatory",
-    "coordinates": [78.9189, 11.8986],
+    "coordinates": [
+      78.9189,
+      11.8986
+    ],
     "elevation": "40 m above sea level",
     "established": 2011,
     "status": "Operational (Multi-National Collaborative Facility)",
     "location": "Ny-Ålesund, Svalbard, Norway (78°55′N, 11°53′E)",
     "operatedBy": "Consortium (India NCPOR, Italy CNR, Germany AWI, Norway)",
     "tagline": "The Premier Clean-Air Aerosol & Trace Gas Observatory of the Arctic",
-    "image": "https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1000&q=80",
     "overview": "Gruvebadet, a former miners' bathhouse located outside the Ny-Ålesund village perimeter to avoid local anthropogenic contamination, is now one of the world's most sensitive atmospheric and aerosol research laboratories. Indian scientists from NCPOR maintain advanced aerosol sampling systems here to detect continental pollution plumes reaching the high Arctic.",
     "past_research": {
       "milestones": [
-        {"year": 2011, "title": "Indian Instrumentation Installed", "desc": "NCPOR deployed optical particle counters and multi-wavelength aethalometers at Gruvebadet."},
-        {"year": 2016, "title": "Pan-Arctic Black Carbon Campaign", "desc": "Pioneered simultaneous black carbon source apportionment studies tracking Siberian and European wildfire emissions."},
-        {"year": 2021, "title": "Microplastic Inhalation Studies", "desc": "Detected airborne microplastics transported via long-range atmospheric pathways into the pristine Arctic air."}
+        {
+          "year": 2011,
+          "title": "Indian Instrumentation Installed",
+          "desc": "NCPOR deployed optical particle counters and multi-wavelength aethalometers at Gruvebadet."
+        },
+        {
+          "year": 2016,
+          "title": "Pan-Arctic Black Carbon Campaign",
+          "desc": "Pioneered simultaneous black carbon source apportionment studies tracking Siberian and European wildfire emissions."
+        },
+        {
+          "year": 2021,
+          "title": "Microplastic Inhalation Studies",
+          "desc": "Detected airborne microplastics transported via long-range atmospheric pathways into the pristine Arctic air."
+        }
       ],
       "discoveries": "Identified seasonal peaks of 'Arctic Haze' during early spring, proving that industrial sulfate emissions from Eurasia travel thousands of kilometers along isentropic surfaces to settle over Svalbard."
     },
@@ -341,7 +489,12 @@
         "High-volume PM10 and PM2.5 aerosol samplers with quartz fiber filters",
         "Nephelometer measuring aerosol scattering coefficients"
       ],
-      "participating_institutes": ["NCPOR (India)", "CNR Institute of Polar Sciences (Italy)", "Alfred Wegener Institute (Germany)", "Stockholm University"]
+      "participating_institutes": [
+        "NCPOR (India)",
+        "CNR Institute of Polar Sciences (Italy)",
+        "Alfred Wegener Institute (Germany)",
+        "Stockholm University"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -371,20 +524,34 @@
     "name": "Himansh Research Station",
     "region": "himalayas",
     "category": "Third Pole High-Altitude Cryosphere Base",
-    "coordinates": [32.4419, 77.6186],
+    "coordinates": [
+      32.4419,
+      77.6186
+    ],
     "elevation": "4,080 m above sea level",
     "established": 2016,
     "status": "Operational (Field Campaign & Remote AWS)",
     "location": "Sutri Dhaka, Chandra Basin, Lahaul-Spiti, Himachal Pradesh, India (32°26′N, 77°37′E)",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "India's High-Altitude Sentinel on the Glaciers of the Third Pole",
-    "image": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80",
     "overview": "Established in 2016 at Sutri Dhaka in the high-altitude Chandra Basin of the Western Himalayas, Himansh ('A Slice of Ice') is India's premier glaciological observatory in the 'Third Pole'. Perched at an altitude of 4,080 meters, Himansh monitors benchmark glaciers that feed the Indus River system, studying glacier dynamics, snowpack thermodynamics, and glacier lake outburst flood (GLOF) threats.",
     "past_research": {
       "milestones": [
-        {"year": 2013, "title": "Chandra Basin Glaciology Initiative", "desc": "NCPOR initiated detailed glaciological monitoring of six benchmark glaciers: Batal, Sutri Dhaka, Samudra Tapu, Gepang Gath, Bara Shigri, and Chhota Shigri."},
-        {"year": 2016, "title": "Himansh Station Inaugurated", "desc": "State-of-the-art high-altitude modular station inaugurated by Dr. M. Rajeevan, Secretary MoES, providing shelter, power, and labs at 4,080m."},
-        {"year": 2020, "title": "Glacial Lake Outburst Flood (GLOF) Early Warning", "desc": "Installed automated water-level radar and early-warning telemetry systems on Gepang Gath proglacial lake."}
+        {
+          "year": 2013,
+          "title": "Chandra Basin Glaciology Initiative",
+          "desc": "NCPOR initiated detailed glaciological monitoring of six benchmark glaciers: Batal, Sutri Dhaka, Samudra Tapu, Gepang Gath, Bara Shigri, and Chhota Shigri."
+        },
+        {
+          "year": 2016,
+          "title": "Himansh Station Inaugurated",
+          "desc": "State-of-the-art high-altitude modular station inaugurated by Dr. M. Rajeevan, Secretary MoES, providing shelter, power, and labs at 4,080m."
+        },
+        {
+          "year": 2020,
+          "title": "Glacial Lake Outburst Flood (GLOF) Early Warning",
+          "desc": "Installed automated water-level radar and early-warning telemetry systems on Gepang Gath proglacial lake."
+        }
       ],
       "discoveries": "Demonstrated that Western Himalayan glaciers are retreating at differential rates depending on debris cover thickness, with debris-free glaciers exhibiting up to 3x higher melting rates than heavily insulated tongue zones."
     },
@@ -403,7 +570,13 @@
         "Ultrasonic snow depth sensors and snow lysimeters",
         "Water level radar gauges on proglacial melt streams"
       ],
-      "participating_institutes": ["NCPOR (Goa)", "Wadia Institute of Himalayan Geology (WIHG)", "Defence Geoinformatics Research Establishment (DGRE - DRDO)", "IIT Roorkee", "Jawaharlal Nehru University (JNU)"]
+      "participating_institutes": [
+        "NCPOR (Goa)",
+        "Wadia Institute of Himalayan Geology (WIHG)",
+        "Defence Geoinformatics Research Establishment (DGRE - DRDO)",
+        "IIT Roorkee",
+        "Jawaharlal Nehru University (JNU)"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -433,20 +606,34 @@
     "name": "Maitri-II Next-Gen Station",
     "region": "antarctic",
     "category": "Next-Generation Antarctic Station",
-    "coordinates": [-70.7600, 11.7500],
+    "coordinates": [
+      -70.76,
+      11.75
+    ],
     "elevation": "125 m above sea level",
     "established": 2029,
     "status": "Under Active Engineering & Construction Planning",
     "location": "Schirmacher Oasis, Queen Maud Land, Antarctica (Near Maitri Station)",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "India's Future Zero-Emission Antarctic Science Sanctuary",
-    "image": "https://images.unsplash.com/photo-1548777123-e216912df7d8?auto=format&fit=crop&w=1000&q=80",
     "overview": "Approved by the Union Cabinet and the Ministry of Earth Sciences, Maitri-II will replace India's aging Maitri station. Designed with aerodynamic wind-shedding architecture, zero-carbon hybrid energy grids, advanced cleanrooms, and automated sample preparation lines, Maitri-II will support 90 scientists during summer and 40 throughout the winter, anchoring India's Antarctic presence for the next 50 years.",
     "past_research": {
       "milestones": [
-        {"year": 2021, "title": "Cabinet In-Principle Approval", "desc": "Government approved the master plan and budgetary allocation for establishing Maitri-II."},
-        {"year": 2023, "title": "Geotechnical Survey of New Site", "desc": "42nd Indian Antarctic Expedition surveyed bedrock stability and wind aerodynamic corridors in Schirmacher Oasis."},
-        {"year": 2024, "title": "Comprehensive Environmental Evaluation (CEE)", "desc": "CEE submitted to the Antarctic Treaty Consultative Meeting (ATCM) complying with the highest environmental standards of the Madrid Protocol."}
+        {
+          "year": 2021,
+          "title": "Cabinet In-Principle Approval",
+          "desc": "Government approved the master plan and budgetary allocation for establishing Maitri-II."
+        },
+        {
+          "year": 2023,
+          "title": "Geotechnical Survey of New Site",
+          "desc": "42nd Indian Antarctic Expedition surveyed bedrock stability and wind aerodynamic corridors in Schirmacher Oasis."
+        },
+        {
+          "year": 2024,
+          "title": "Comprehensive Environmental Evaluation (CEE)",
+          "desc": "CEE submitted to the Antarctic Treaty Consultative Meeting (ATCM) complying with the highest environmental standards of the Madrid Protocol."
+        }
       ],
       "discoveries": "Identified optimal aerodynamic elevation minimizing snowdrift accumulation, cutting heating fuel demand by 45% compared to existing facilities."
     },
@@ -462,7 +649,13 @@
         "Environmental baseline air and soil sampling arrays",
         "Geotechnical strain sensors on foundation test pilings"
       ],
-      "participating_institutes": ["NCPOR", "MoES", "Engineers India Limited (EIL)", "Central Building Research Institute (CBRI)", "IIT Roorkee"]
+      "participating_institutes": [
+        "NCPOR",
+        "MoES",
+        "Engineers India Limited (EIL)",
+        "Central Building Research Institute (CBRI)",
+        "IIT Roorkee"
+      ]
     },
     "future_research": {
       "roadmap": [
@@ -493,20 +686,34 @@
     "name": "Polar & Oceanographic Fleet (ORV Sagar Kanya)",
     "region": "antarctic",
     "category": "Polar Research Vessel & Fleet",
-    "coordinates": [-55.0000, 45.0000],
+    "coordinates": [
+      -55.0,
+      45.0
+    ],
     "elevation": "Sea Level",
     "established": 1983,
     "status": "Operational Fleet Operations",
     "location": "Southern Ocean / Indian Ocean Sector to Antarctica",
     "operatedBy": "National Centre for Polar and Ocean Research (NCPOR), MoES, Govt of India",
     "tagline": "The Flagship Vessel Driving India's Southern Ocean & Polar Expeditions",
-    "image": "https://images.unsplash.com/photo-1505705694340-019e1e335916?auto=format&fit=crop&w=1000&q=80",
     "overview": "India's polar program is sustained by dedicated oceanographic and chartered ice-class vessels like ORV Sagar Kanya, MV Vasiliy Golovnin, and MV Ivan Papanin. Operating in the ferocious 'Roaring Forties', 'Furious Fifties', and 'Screaming Sixties' of the Southern Ocean, these vessels conduct deep-sea dredging, CTD rosette profiling, krill biomass acoustic surveys, and logistics resupply for Maitri and Bharati.",
     "past_research": {
       "milestones": [
-        {"year": 1983, "title": "Maiden Cruise of ORV Sagar Kanya", "desc": "Commissioned in 1983, built in Germany as a specialized multidisciplinary oceanographic research vessel."},
-        {"year": 2004, "title": "Maiden Indian Southern Ocean Expedition", "desc": "India launched dedicated multidisciplinary expeditions to the Southern Ocean sector to study the Antarctic Circumpolar Current."},
-        {"year": 2020, "title": "11th Indian Southern Ocean Expedition (ISOE)", "desc": "Completed intensive 60-day scientific transect between 40°S and 69°S across the Subtropical, Subantarctic, and Polar Fronts."}
+        {
+          "year": 1983,
+          "title": "Maiden Cruise of ORV Sagar Kanya",
+          "desc": "Commissioned in 1983, built in Germany as a specialized multidisciplinary oceanographic research vessel."
+        },
+        {
+          "year": 2004,
+          "title": "Maiden Indian Southern Ocean Expedition",
+          "desc": "India launched dedicated multidisciplinary expeditions to the Southern Ocean sector to study the Antarctic Circumpolar Current."
+        },
+        {
+          "year": 2020,
+          "title": "11th Indian Southern Ocean Expedition (ISOE)",
+          "desc": "Completed intensive 60-day scientific transect between 40°S and 69°S across the Subtropical, Subantarctic, and Polar Fronts."
+        }
       ],
       "discoveries": "Demonstrated that the Southern Ocean acts as the planetary lung absorbing ~40% of anthropogenic CO2 emissions, but warming and freshening are weakening bottom water formation (AABW - Antarctic Bottom Water)."
     },
@@ -524,7 +731,13 @@
         "Deep-sea sediment corers (gravity and piston corers up to 20m penetration)",
         "Integrated dynamic positioning and meteorological radar"
       ],
-      "participating_institutes": ["NCPOR (Goa)", "NIOT (Chennai)", "INCOIS (Hyderabad)", "NIO (Goa)", "Goa University"]
+      "participating_institutes": [
+        "NCPOR (Goa)",
+        "NIOT (Chennai)",
+        "INCOIS (Hyderabad)",
+        "NIO (Goa)",
+        "Goa University"
+      ]
     },
     "future_research": {
       "roadmap": [

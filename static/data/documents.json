@@ -9,20 +9,119 @@
     "source": "Legislative Department, Ministry of Law and Justice",
     "year": "2022",
     "publicationDate": "2022-08-06",
-    "lastChecked": "2026-10-02",
-    "description": "India's statutory framework for Antarctic activities, environmental protection, permits, and the Antarctic governance committee.",
+    "lastChecked": "2026-11-29",
+    "description": "India's statutory framework for Antarctic activities, environmental protection, permits, and the Antarctic governance committee. Act No. 13 of 2022, 24 pages.",
     "authors": "Legislative Department, Ministry of Law and Justice, Government of India",
-    "originalUrl": "https://upload.indiacode.nic.in/view-casepdf?id=AC_CEN_203_0_00001_202213_1694673147668&type=act",
-    "external_url": "https://upload.indiacode.nic.in/view-casepdf?id=AC_CEN_203_0_00001_202213_1694673147668&type=act",
+    "file_url": "https://faolex.fao.org/docs/pdf/ind201321.pdf",
+    "originalUrl": "https://faolex.fao.org/docs/pdf/ind201321.pdf",
+    "external_url": "https://faolex.fao.org/docs/pdf/ind201321.pdf",
     "doi_or_id": "Act No. 13 of 2022",
     "documentType": "Act",
+    "pages": 24,
     "topic": "Antarctic governance and environmental protection",
-    "audience": ["CryoResearch", "CryoTeach", "General"],
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "General"
+    ],
     "region": "Antarctic",
     "mission": "Indian Antarctic Programme",
     "station": "Maitri and Bharati",
     "verificationStatus": "VERIFIED",
-    "key_topics": ["Antarctic Treaty System", "Environmental protection", "Permits"]
+    "attribution": "Government of India, The Indian Antarctic Act, 2022 (Act No. 13 of 2022), India Code. Local copy retrieved from the FAOLEX legal database (https://faolex.fao.org/docs/pdf/ind201321.pdf) because indiacode.nic.in was unreachable from the verification environment on 2026-11-29.",
+    "licence": "Government of India legislation — public official text.",
+    "key_topics": [
+      "Antarctic Treaty System",
+      "Environmental protection",
+      "Permits"
+    ],
+    "relatedMediaIds": [
+      "med-v06"
+    ],
+    "publisherUrl": "https://www.indiacode.nic.in/bitstream/123456789/19581/1/aA2022-13.pdf",
+    "hostingNote": "Served from the original publisher URL; no rehosted copy."
+  },
+  {
+    "id": "doc-antarctic-treaty-1959",
+    "title": "The Antarctic Treaty",
+    "category": "Government reports",
+    "resourceType": "treaty",
+    "sourceName": "Antarctic Treaty Secretariat",
+    "sourceOrganization": "Antarctic Treaty Secretariat",
+    "source": "Antarctic Treaty Secretariat, Buenos Aires",
+    "year": "1959",
+    "publicationDate": "1959-12-01",
+    "lastChecked": "2026-11-29",
+    "description": "The 1959 Antarctic Treaty, which reserves Antarctica for peaceful and scientific purposes. Official English text, 7 pages, from the Secretariat's key-documents collection.",
+    "authors": "Antarctic Treaty Consultative Parties",
+    "file_url": "https://ats.aq/documents/keydocs/vol_1/vol1_2_AT_Antarctic_Treaty_e.pdf",
+    "originalUrl": "https://ats.aq/documents/keydocs/vol_1/vol1_2_AT_Antarctic_Treaty_e.pdf",
+    "external_url": "https://www.ats.aq/e/key-documents.html",
+    "doi_or_id": "Antarctic Treaty, 1 December 1959",
+    "documentType": "Treaty",
+    "pages": 7,
+    "topic": "Antarctic governance",
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "General"
+    ],
+    "region": "Antarctic",
+    "mission": "Antarctic Treaty System",
+    "station": "All Antarctic stations",
+    "verificationStatus": "VERIFIED",
+    "attribution": "Antarctic Treaty Secretariat, The Antarctic Treaty (1959), official English text, https://www.ats.aq/e/key-documents.html. © Antarctic Treaty Secretariat.",
+    "licence": "Official treaty text published by the Antarctic Treaty Secretariat; reuse per ATS terms.",
+    "key_topics": [
+      "Antarctic Treaty",
+      "Peaceful use",
+      "Scientific cooperation"
+    ],
+    "relatedMediaIds": [
+      "med-v06"
+    ],
+    "hostingNote": "Served from the original publisher URL; no rehosted copy."
+  },
+  {
+    "id": "doc-madrid-protocol-1991",
+    "title": "Protocol on Environmental Protection to the Antarctic Treaty (Madrid Protocol)",
+    "category": "Government reports",
+    "resourceType": "treaty",
+    "sourceName": "Antarctic Treaty Secretariat",
+    "sourceOrganization": "Antarctic Treaty Secretariat",
+    "source": "Antarctic Treaty Secretariat, Buenos Aires",
+    "year": "1991",
+    "publicationDate": "1991-10-04",
+    "lastChecked": "2026-11-29",
+    "description": "The 1991 Madrid Protocol designating Antarctica as a natural reserve devoted to peace and science, with its environmental protection obligations. Official English text, 20 pages.",
+    "authors": "Antarctic Treaty Consultative Parties",
+    "file_url": "https://ats.aq/documents/keydocs/vol_1/vol1_4_AT_Protocol_on_EP_e.pdf",
+    "originalUrl": "https://ats.aq/documents/keydocs/vol_1/vol1_4_AT_Protocol_on_EP_e.pdf",
+    "external_url": "https://www.ats.aq/e/key-documents.html",
+    "doi_or_id": "Protocol on Environmental Protection, 4 October 1991",
+    "documentType": "Protocol",
+    "pages": 20,
+    "topic": "Antarctic environmental protection",
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "General"
+    ],
+    "region": "Antarctic",
+    "mission": "Antarctic Treaty System",
+    "station": "All Antarctic stations",
+    "verificationStatus": "VERIFIED",
+    "attribution": "Antarctic Treaty Secretariat, Protocol on Environmental Protection to the Antarctic Treaty (1991), official English text, https://www.ats.aq/e/key-documents.html. © Antarctic Treaty Secretariat.",
+    "licence": "Official treaty text published by the Antarctic Treaty Secretariat; reuse per ATS terms.",
+    "key_topics": [
+      "Madrid Protocol",
+      "Environmental protection",
+      "Impact assessment"
+    ],
+    "relatedMediaIds": [
+      "med-v06"
+    ],
+    "hostingNote": "Served from the original publisher URL; no rehosted copy."
   },
   {
     "id": "doc-ncpor-14th-arctic-expedition",
@@ -34,19 +133,36 @@
     "source": "NCPOR",
     "year": "2024",
     "publicationDate": "2024",
-    "lastChecked": "2026-10-02",
-    "description": "Official NCPOR report for the 14th Indian Arctic Expedition.",
+    "lastChecked": "2026-11-29",
+    "description": "Official NCPOR report for the 14th Indian Arctic Expedition, 70 pages.",
     "authors": "National Centre for Polar and Ocean Research",
+    "file_url": "https://www.ncpor.res.in/files/14-Arctic_Expedition-2023-24_Report-Low_Resolution.pdf",
     "originalUrl": "https://www.ncpor.res.in/files/14-Arctic_Expedition-2023-24_Report-Low_Resolution.pdf",
     "external_url": "https://www.ncpor.res.in/files/14-Arctic_Expedition-2023-24_Report-Low_Resolution.pdf",
+    "doi_or_id": "NCPOR 14th Indian Arctic Expedition Report (2023–24)",
     "documentType": "Expedition report",
+    "pages": 70,
     "topic": "Indian Arctic research expedition",
-    "audience": ["CryoResearch", "CryoTeach", "General"],
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "General"
+    ],
     "region": "Arctic",
     "mission": "14th Indian Arctic Expedition",
     "station": "Himadri",
     "verificationStatus": "VERIFIED",
-    "key_topics": ["Arctic expedition", "NCPOR", "Polar research"]
+    "attribution": "National Centre for Polar and Ocean Research (NCPOR), Ministry of Earth Sciences, Government of India. Original file: ncpor.res.in. © NCPOR.",
+    "licence": "© NCPOR / Ministry of Earth Sciences. Downloaded copy of the publisher's public report; all rights remain with NCPOR.",
+    "key_topics": [
+      "Arctic expedition",
+      "NCPOR",
+      "Polar research"
+    ],
+    "relatedMediaIds": [
+      "med-v02"
+    ],
+    "hostingNote": "Served from the original publisher URL; no rehosted copy."
   },
   {
     "id": "doc-ncpor-15th-arctic-expedition",
@@ -58,18 +174,35 @@
     "source": "NCPOR",
     "year": "2025",
     "publicationDate": "2025",
-    "lastChecked": "2026-10-02",
-    "description": "Official NCPOR report for the 15th Indian Arctic Expedition.",
+    "lastChecked": "2026-11-29",
+    "description": "Official NCPOR report for the 15th Indian Arctic Expedition, 20 pages.",
     "authors": "National Centre for Polar and Ocean Research",
+    "file_url": "https://ncpor.res.in/files/Indian_Arctic_Expedition-2024-25_Report_compressed.pdf",
     "originalUrl": "https://ncpor.res.in/files/Indian_Arctic_Expedition-2024-25_Report_compressed.pdf",
     "external_url": "https://ncpor.res.in/files/Indian_Arctic_Expedition-2024-25_Report_compressed.pdf",
+    "doi_or_id": "NCPOR 15th Indian Arctic Expedition Report (2024–25)",
     "documentType": "Expedition report",
+    "pages": 75,
     "topic": "Indian Arctic research expedition",
-    "audience": ["CryoResearch", "CryoTeach", "General"],
+    "audience": [
+      "CryoResearch",
+      "CryoTeach",
+      "General"
+    ],
     "region": "Arctic",
     "mission": "15th Indian Arctic Expedition",
     "station": "Himadri",
     "verificationStatus": "VERIFIED",
-    "key_topics": ["Arctic expedition", "NCPOR", "Polar research"]
+    "attribution": "National Centre for Polar and Ocean Research (NCPOR), Ministry of Earth Sciences, Government of India. Original file: ncpor.res.in. © NCPOR.",
+    "licence": "© NCPOR / Ministry of Earth Sciences. Downloaded copy of the publisher's public report; all rights remain with NCPOR.",
+    "key_topics": [
+      "Arctic expedition",
+      "NCPOR",
+      "Polar research"
+    ],
+    "relatedMediaIds": [
+      "med-v02"
+    ],
+    "hostingNote": "Served from the original publisher URL; no rehosted copy."
   }
 ]

@@ -1334,6 +1334,32 @@ body {
 }
 
 /* Responsive queries */
+/* Mid-width laptops: reuse the existing wrapped navigation so every layer
+   (including Research Repository) stays reachable instead of overflowing. */
+@media (max-width: 1500px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+  .nav-brand,
+  .nav-actions {
+    flex-shrink: 0;
+  }
+  .nav-layers {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+  .nav-layers .layer-btn {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.82rem;
+    gap: 0.35rem;
+  }
+}
+
 @media (max-width: 900px) {
   .navbar {
     flex-wrap: wrap;

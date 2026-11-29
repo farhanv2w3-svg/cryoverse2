@@ -127,8 +127,8 @@ window.CryoBot = (function() {
     } else if (persona === 'researcher') {
       renderSuggestions([
         "Give me research papers about Arctic climate",
-        "Download Himadri Black Carbon Dataset",
-        "NPDC Data Submission Guide",
+        "What is the Indian Antarctic Act 2022?",
+        "Show Antarctic Treaty documents",
         "Show latest polar research updates"
       ]);
     } else {
@@ -144,10 +144,10 @@ window.CryoBot = (function() {
   function sendBotInitialGreeting() {
     appendBotMessage(
       "❄️ **Namaste & Welcome to CryoVerse!** I am **CryoBot**, your interactive AI Polar Science Guide for India's Arctic, Antarctic, and Himalayan expeditions.\n\n" +
-      "I am directly connected to the **Verified Research Repository**, **Media Gateway**, and **NCPOR Ingestion Pipeline**.\n\n" +
+      "I am connected to the **CryoVerse Research Repository**, **Media Gateway**, and the site's polar news feed.\n\n" +
       "Select your role above or ask me about:\n" +
       "- **Current polar research papers & legislation**\n" +
-      "- **Live station telemetry & satellite scans**\n" +
+      "- **Satellite imagery & illustrative telemetry demos**\n" +
       "- **Classroom lesson plans & albedo labs**\n" +
       "- **Latest NCPOR & MoES science updates**"
     );
@@ -247,7 +247,7 @@ window.CryoBot = (function() {
         reply += `💡 *All updates have passed domain allowlisting, polar relevance, and deduplication verification.*`;
         suggestions = ["Show recent Indian polar research", "Give me research papers about Arctic climate", "Fly to Himadri (Arctic)"];
       } else {
-        reply = `🛰️ India's 44th Antarctic Expedition (44-IAE) is currently operating across Maitri and Bharati bases, while year-round atmospheric monitoring continues at Himadri Station in Ny-Ålesund, Svalbard.`;
+        reply = `🛰️ India runs annual Indian Antarctic Expeditions to Maitri and Bharati, while year-round atmospheric monitoring continues at Himadri Station in Ny-Ålesund, Svalbard. Expedition numbers change each season, so check NCPOR for the current one.`;
         suggestions = ["Explore Indian Antarctic Act 2022", "Himadri Arctic Station", "IndARC Moored Observatory"];
       }
     }
@@ -263,16 +263,16 @@ window.CryoBot = (function() {
       const selected = matchedDocs.length > 0 ? matchedDocs : docs.slice(0, 3);
       action = { type: 'SWITCH_LAYER', layer: 'documents' };
 
-      reply = `🔬 **Verified Polar Research Documents (${selected.length} Selected):**\n\n`;
+      reply = `🔬 **Polar Research Documents (${selected.length} Selected):**\n\n`;
       selected.slice(0, 3).forEach((d, i) => {
         reply += `📄 **${d.title}**\n` +
                  `   - 🏛️ *Source:* ${d.sourceOrganization || d.source} (${d.year || d.publicationDate})\n` +
-                 `   - 🔖 *Reference:* ${d.doi_or_id || 'NCPOR Repository'}\n` +
+                 `   - 🔖 *Reference:* ${d.doi_or_id || 'CryoVerse document collection'}\n` +
                  `   - 👥 *Audience:* ${(d.audience || []).join(', ')}\n` +
                  `   - 📖 *Summary:* ${d.abstract ? d.abstract.slice(0, 160) + '...' : d.description}\n\n`;
       });
-      reply += `📥 *You can read the full verified PDF dossiers in the Research Repository layer.*`;
-      suggestions = ["Show Arctic Amplification Paper", "Indian Antarctic Act 2022", "NPDC Data Guidelines", "Show Albedo Experiment"];
+      reply += `📥 *You can open the original source PDFs in the Research Repository layer.*`;
+      suggestions = ["Indian Antarctic Act 2022", "Antarctic Treaty documents", "Show treaty documents", "Show Albedo Experiment"];
     }
     // 3. Check for Video / Media Query
     else if (lower.includes("video") || lower.includes("watch") || lower.includes("documentary") || lower.includes("photo") || lower.includes("satellite") || lower.includes("media")) {
@@ -370,8 +370,8 @@ window.CryoBot = (function() {
     } else if (persona === 'researcher') {
       return baseText +
         `### 🔬 Scientific Facility Briefing\n` +
-        `Continuous sensor telemetry covers aerosol optical thickness, total ozone column, broadband UV, and geomagnetic pulsations.\n\n` +
-        `📊 *Check the CryoResearch tab to query NPDC observational series or download CSV records.*`;
+        `Published station research covers aerosol optical thickness, total ozone column, broadband UV, and geomagnetic pulsations. The telemetry panel on the map is a simulated teaching example, not a live feed.\n\n` +
+        `📊 *Check the CryoResearch tab for illustrative dataset examples and simulated CSV samples.*`;
     } else {
       return baseText +
         `Operating under the National Centre for Polar and Ocean Research (NCPOR), Ministry of Earth Sciences, Govt. of India.\n\n` +

@@ -250,7 +250,7 @@ window.CryoMap = (function() {
       </div>
 
       <div>
-        <h4 style="color:#22d3ee;font-size:0.85rem;text-transform:uppercase;margin-bottom:0.75rem;letter-spacing:0.5px;">Live Sensory & Telemetry Streams (Real-Time)</h4>
+        <h4 style="color:#22d3ee;font-size:0.85rem;text-transform:uppercase;margin-bottom:0.75rem;letter-spacing:0.5px;">Illustrative Telemetry Snapshot (Teaching Simulation)</h4>
         <div class="telemetry-grid">
           <div class="telemetry-card">
             <span class="telemetry-val" id="dossier-temp">${t.current_temp || '--'} °C</span>
@@ -280,7 +280,7 @@ window.CryoMap = (function() {
       </div>
 
       <div>
-        <h4 style="color:#22d3ee;font-size:0.85rem;text-transform:uppercase;margin-bottom:0.75rem;letter-spacing:0.5px;">24-Hour Temperature & Wind Trendline</h4>
+        <h4 style="color:#22d3ee;font-size:0.85rem;text-transform:uppercase;margin-bottom:0.75rem;letter-spacing:0.5px;">Illustrative 24-Hour Temperature & Wind Pattern (Simulated)</h4>
         <div class="dossier-chart-container">
           <canvas id="dossier-telemetry-chart"></canvas>
         </div>
