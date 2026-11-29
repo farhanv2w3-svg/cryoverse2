@@ -1336,7 +1336,7 @@ body {
 /* Responsive queries */
 /* Mid-width laptops: reuse the existing wrapped navigation so every layer
    (including Research Repository) stays reachable instead of overflowing. */
-@media (max-width: 1500px) {
+@media (min-width: 901px) and (max-width: 1500px) {
   .navbar {
     flex-wrap: wrap;
   }
