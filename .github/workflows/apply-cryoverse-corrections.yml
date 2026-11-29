@@ -8,12 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rebuild and apply patch
+      - name: Decode and apply content corrections
         run: |
-          cat cryoverse_patch.part* > /tmp/patch.b64
-          base64 -d /tmp/patch.b64 | gunzip > /tmp/patch.diff
-          git apply --whitespace=nowarn /tmp/patch.diff
-          rm -f static/docs/44_iae_logistics_manual.pdf static/docs/arctic_monsoon_teleconnections.pdf static/docs/chhota_shigri_mass_balance.pdf static/docs/indarc_data_dictionary.pdf static/docs/india_arctic_policy_2022.pdf static/docs/indian_antarctic_act_2022.pdf static/docs/maitri_2_environmental_evaluation.pdf static/docs/npdc_data_submission_guidelines.pdf static/docs/polar_science_student_handbook.pdf static/docs/scar_acce_summary.pdf static/docs/wmo_state_of_cryosphere_report.pdf
+          base64 -d apply_cryoverse_changes.py.b64 | gunzip > /tmp/apply_cryoverse_changes.py
+          echo "bb9f0c95124c66c97e51aed44439eb0f55798ad030fea9318ac86b8bd2cb9f17  /tmp/apply_cryoverse_changes.py" | sha256sum -c -
+          python3 /tmp/apply_cryoverse_changes.py
+          rm -f static/docs/*.pdf
           rm -f generate_docs.py update_documents_json.py update_media_json.py
           git config user.name "CryoVerse content bot"
           git config user.email "actions@users.noreply.github.com"
@@ -22,6 +22,6 @@ jobs:
           git push
       - name: Remove one-off files
         run: |
-          git rm -q cryoverse_patch.part* .github/workflows/apply-cryoverse-corrections.yml
+          git rm -q apply_cryoverse_changes.py.b64 .github/workflows/apply-cryoverse-corrections.yml
           git commit -m "Remove one-off content correction workflow"
           git push
