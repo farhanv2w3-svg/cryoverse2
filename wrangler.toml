@@ -2,4 +2,6 @@ name = "cryoverse"
 compatibility_date = "2024-09-26"
 pages_build_output_dir = "./static"
 
-
+[[kv_namespaces]]
+binding = "CRYOVERSE_KV"
+id = "56457de1787e40859bfa0e18a73bafc8"
