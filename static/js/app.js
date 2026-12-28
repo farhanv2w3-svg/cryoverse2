@@ -368,14 +368,37 @@ window.CryoVerse = (function() {
     const title = document.getElementById('sub-title')?.value.trim();
     const resourceType = document.getElementById('sub-type')?.value || 'paper';
     const sourceOrg = document.getElementById('sub-source-org')?.value.trim();
-    const url = document.getElementById('sub-url')?.value.trim();
+    const url = document.getElementById('sub-url')?.value.trim() || '';
     const region = document.getElementById('sub-region')?.value || 'Global Cryosphere';
     const audience = document.getElementById('sub-audience')?.value || 'General';
     const submitter = document.getElementById('sub-name')?.value.trim() || 'Community Scientist';
+    const curatorKey = document.getElementById('sub-curator-key')?.value.trim() || '';
+    const fileInput = document.getElementById('sub-file');
+    const file = fileInput?.files?.[0] || null;
 
-    if (!title || !url) {
-      alert("Please provide at least a title and valid source URL.");
+    if (!title || (!url && !file)) {
+      alert("Please provide a title and either a valid source URL or an uploaded file.");
       return;
+    }
+
+    if (file && !curatorKey) {
+      alert("Direct file uploads require a Trusted Curator Key.");
+      return;
+    }
+
+    let fileName = '';
+    let fileContentBase64 = '';
+    if (file) {
+      fileName = file.name;
+      fileContentBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const resStr = String(reader.result || '');
+          resolve(resStr.includes(',') ? resStr.split(',')[1] : resStr);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
     const payload = {
@@ -387,34 +410,51 @@ window.CryoVerse = (function() {
       region,
       audience: [audience],
       submittedBy: submitter,
+      curatorKey,
+      fileName,
+      fileContentBase64,
       category: resourceType === 'paper' ? 'Research papers' : (resourceType === 'video' ? 'Videos' : 'Mission documents')
     };
 
+    let serverResult = null;
     try {
       const res = await fetch('/api/submissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        console.log("Submitted to server moderation queue");
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(`❌ Upload rejected: ${body.error || res.statusText}`);
+        return;
       }
+      serverResult = body;
+      console.log("Submitted to server:", body.status);
     } catch (err) {
       console.log("Stored in local client moderation queue fallback");
     }
 
-    // Local storage fallback for static hosting
-    try {
-      const localSubs = JSON.parse(localStorage.getItem('cryoverse_user_submissions') || '[]');
-      payload.id = `sub-local-${Date.now()}`;
-      payload.status = 'NEEDS_REVIEW';
-      payload.submittedDate = new Date().toISOString().split('T')[0];
-      localSubs.unshift(payload);
-      localStorage.setItem('cryoverse_user_submissions', JSON.stringify(localSubs));
-    } catch (e) {}
+    // Local storage fallback for static hosting (without raw file payload)
+    if (!serverResult) {
+      try {
+        const localSubs = JSON.parse(localStorage.getItem('cryoverse_user_submissions') || '[]');
+        const localCopy = { ...payload };
+        delete localCopy.curatorKey;
+        delete localCopy.fileContentBase64;
+        localCopy.id = `sub-local-${Date.now()}`;
+        localCopy.status = 'NEEDS_REVIEW';
+        localCopy.submittedDate = new Date().toISOString().split('T')[0];
+        localSubs.unshift(localCopy);
+        localStorage.setItem('cryoverse_user_submissions', JSON.stringify(localSubs));
+      } catch (e) {}
+    }
 
     closeSubmitModal();
-    alert("✅ Thank you for your contribution!\n\nYour resource has been logged as [USER_SUBMITTED] and staged with status 'NEEDS_REVIEW'. It will appear in the official repository once validated by scientific curators.");
+    if (serverResult?.status === 'PUBLISHED') {
+      alert("✅ Verified & Published!\n\nYour trusted curator upload has been immediately published to the Live Polar Science Ingestion Stream.");
+    } else {
+      alert("✅ Thank you for your contribution!\n\nYour resource has been logged as [USER_SUBMITTED] and staged with status 'NEEDS_REVIEW'. It will appear in the official repository once validated by scientific curators.");
+    }
   }
 
   // --- Issue Reporting Modal (Part 19) ---
@@ -516,11 +556,14 @@ window.CryoVerse = (function() {
         <div style="background:rgba(15,23,42,0.6);border:1px solid var(--glass-border);padding:1rem;border-radius:8px;margin-bottom:0.75rem;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap;">
             <div>
-              <span class="verification-pill review">⏳ ${sub.status || 'NEEDS_REVIEW'}</span>
+              <span class="verification-pill ${sub.status === 'APPROVED' ? 'verified' : 'review'}">${sub.status === 'APPROVED' ? '🛡️ APPROVED' : `⏳ ${sub.status || 'NEEDS_REVIEW'}`}</span>
               <h4 style="font-size:1rem;color:#f8fafc;margin:0.25rem 0;">${sub.title}</h4>
               <p style="font-size:0.8rem;color:#94a3b8;">Source: <strong>${sub.sourceOrganization || sub.sourceName}</strong> | Contributor: ${sub.submittedBy || 'Anonymous'}</p>
             </div>
-            <a href="${sub.originalUrl}" target="_blank" class="action-btn" style="padding:0.3rem 0.75rem;font-size:0.75rem;text-decoration:none;">Inspect URL ↗</a>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              ${sub.originalUrl ? `<a href="${sub.originalUrl}" target="_blank" class="action-btn" style="padding:0.3rem 0.75rem;font-size:0.75rem;text-decoration:none;">Inspect URL ↗</a>` : ''}
+              ${sub.status !== 'APPROVED' && !String(sub.id || '').startsWith('sub-local-') ? `<button class="action-btn" style="padding:0.3rem 0.75rem;font-size:0.75rem;background:linear-gradient(135deg,#059669,#10b981);color:#fff;" onclick="window.CryoVerse.approveSubmission('${sub.id}')">Approve & Publish</button>` : ''}
+            </div>
           </div>
           <p style="font-size:0.8rem;color:#cbd5e1;margin-top:0.4rem;">${sub.moderationNotes || 'Pending scientific review by polar repository curators. Does not appear as verified scientific content until approved.'}</p>
         </div>
@@ -535,6 +578,27 @@ window.CryoVerse = (function() {
     const modal = document.getElementById('moderation-queue-modal');
     if (modal) modal.classList.remove('active');
     document.body.style.overflow = '';
+  }
+
+  async function approveSubmission(subId) {
+    const curatorKey = prompt("Enter Trusted Curator Key to approve and publish this submission:");
+    if (!curatorKey) return;
+    try {
+      const res = await fetch('/api/submissions/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: subId, curatorKey: curatorKey.trim() })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(`❌ Approval failed: ${body.error || res.statusText}`);
+        return;
+      }
+      alert("✅ Approved and published to the Live Polar Science Ingestion Stream!");
+      openModerationQueueModal();
+    } catch (e) {
+      alert("❌ Server unavailable. Approval requires the Python backend server.");
+    }
   }
 
   // --- Ingestion Pipeline Modal (Part 13-17) ---
@@ -598,6 +662,7 @@ window.CryoVerse = (function() {
     handleReportSubmit,
     openModerationQueueModal,
     closeModerationQueueModal,
+    approveSubmission,
     openIngestionModal,
     closeIngestionModal
   };

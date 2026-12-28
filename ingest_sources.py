@@ -12,13 +12,19 @@ Allowlist includes:
 - World Meteorological Organization (wmo.int)
 - Antarctic Treaty Secretariat (ats.aq)
 - ISRO Space Applications Centre / VEDAS (isro.gov.in / vedas.sac.gov.in)
+- NASA Earth & Cryosphere (nasa.gov / svs.gsfc.nasa.gov)
 """
 
 import os
-import sys
 import json
 import re
+import html
+import hashlib
 import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from datetime import datetime, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +32,10 @@ STATIC_DIR = os.path.join(BASE_DIR, "static")
 DATA_DIR = os.path.join(STATIC_DIR, "data")
 UPDATES_FILE = os.path.join(DATA_DIR, "updates.json")
 DOCUMENTS_FILE = os.path.join(DATA_DIR, "documents.json")
+SUBMISSIONS_FILE = os.path.join(DATA_DIR, "user_submissions.json")
 LOG_FILE = os.path.join(DATA_DIR, "ingestion_log.json")
+
+USER_AGENT = "CryoVerse-Bot/1.1 (+https://github.com/farhanv2w3-svg/cryoverse2)"
 
 # 1. Trusted Domain Allowlist
 TRUSTED_DOMAINS = [
@@ -55,7 +64,43 @@ POLAR_KEYWORDS = [
     "albedo", "aurora", "npdc", "ncpor", "moes"
 ]
 
-# 3. Official Source Feed Seeds & Live Crawl Definitions
+# 3. Live RSS / Atom Feeds from Trusted Domains
+LIVE_RSS_FEEDS = [
+    {
+        "url": "https://scar.org/feed",
+        "sourceName": "Scientific Committee on Antarctic Research (SCAR)",
+        "sourceOrganization": "International Science Council",
+        "category": "Polar science reports",
+        "trustScore": "HIGH (International Treaty Body)"
+    },
+    {
+        "url": "https://www.nasa.gov/feed/",
+        "sourceName": "NASA Earth & Cryosphere",
+        "sourceOrganization": "National Aeronautics and Space Administration",
+        "category": "Polar science reports",
+        "trustScore": "HIGH (Official Space Agency)"
+    }
+]
+
+# 4. Live HTML News Pages from Trusted Domains
+LIVE_HTML_SOURCES = [
+    {
+        "url": "https://www.ncpor.res.in/",
+        "sourceName": "National Centre for Polar and Ocean Research (NCPOR)",
+        "sourceOrganization": "Ministry of Earth Sciences, Govt. of India",
+        "category": "Logistics & Expeditions",
+        "trustScore": "HIGH (Official MoES Nodal Agency)"
+    },
+    {
+        "url": "https://www.ats.aq/e/ats_news.html",
+        "sourceName": "Antarctic Treaty Secretariat (ATS)",
+        "sourceOrganization": "Antarctic Treaty System",
+        "category": "Government reports",
+        "trustScore": "HIGH (International Treaty Body)"
+    }
+]
+
+# 5. Official Baseline Seeds (retained for continuity & offline fallback)
 OFFICIAL_SOURCE_SEEDS = [
     {
         "id": "upd-ncpor-2026-01",
@@ -129,9 +174,46 @@ OFFICIAL_SOURCE_SEEDS = [
     }
 ]
 
+
+class _AnchorExtractor(HTMLParser):
+    """Lightweight stdlib HTML anchor extractor for trusted news pages."""
+
+    def __init__(self):
+        super().__init__()
+        self._in_a = False
+        self._href = ""
+        self._buf = []
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            attr_dict = dict(attrs)
+            href = (attr_dict.get("href") or "").strip()
+            if href and not href.startswith(("#", "javascript:", "mailto:")):
+                self._in_a = True
+                self._href = href
+                self._buf = []
+
+    def handle_data(self, data):
+        if self._in_a:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self._in_a:
+            text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            if len(text) >= 24:
+                self.links.append((self._href, text))
+            self._in_a = False
+            self._href = ""
+            self._buf = []
+
+
 def is_domain_trusted(url):
     if not url:
         return False
+    # Allow relative paths for locally uploaded verified files (/uploads/...)
+    if url.startswith("/uploads/"):
+        return True
     try:
         parsed = urllib.parse.urlparse(url)
         hostname = (parsed.hostname or "").lower()
@@ -142,34 +224,156 @@ def is_domain_trusted(url):
     except Exception:
         return False
 
+
 def is_polar_relevant(text):
     if not text:
         return False
     lower = text.lower()
     return any(k in lower for k in POLAR_KEYWORDS)
 
+
 def classify_region(text):
     lower = text.lower()
     if any(k in lower for k in ["arctic", "svalbard", "ny-alesund", "ny-ålesund", "kongsfjorden", "barents"]):
         return "Arctic"
-    if any(k in lower for k in ["antarctic", "antarctica", "maitri", "bharati", "dakshin gangotri", "schirmacher", "larsemann"]):
+    if any(k in lower for k in ["antarctic", "antarctica", "maitri", "bharati", "dakshin gangotri", "schirmacher", "larsemann", "southern ocean"]):
         return "Antarctic"
     if any(k in lower for k in ["himalaya", "himalayan", "third pole", "spiti", "chandra", "chhota shigri", "himansh"]):
         return "Himalayas"
     return "Global Cryosphere"
 
-def classify_audience(text, category):
+
+def classify_audience(text, category=""):
     audiences = []
     lower = text.lower()
     if any(k in lower for k in ["student", "school", "experiment", "albedo", "quiz", "handbook", "lesson", "stem"]):
         audiences.append("CryoLearn")
     if any(k in lower for k in ["teacher", "educator", "curriculum", "cbse", "ncert", "classroom"]):
         audiences.append("CryoTeach")
-    if any(k in lower for k in ["paper", "doi", "netcdf", "adcp", "sensor", "calibration", "ctd", "phd", "research", "dataset", "glaciological", "treaty"]):
+    if any(k in lower for k in ["paper", "doi", "netcdf", "adcp", "sensor", "calibration", "ctd", "phd", "research", "dataset", "glaciological", "treaty", "workshop", "ocean"]):
         audiences.append("CryoResearch")
-    if not audiences or any(k in lower for k in ["documentary", "public", "general", "celebration", "flag", "overview"]):
+    if not audiences or any(k in lower for k in ["documentary", "public", "general", "celebration", "flag", "overview", "greetings"]):
         audiences.append("General")
-    return list(set(audiences))
+    return sorted(set(audiences))
+
+
+def _strip_html(raw_html):
+    text = html.unescape(raw_html or "")
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > 360:
+        text = text[:357].rstrip() + "..."
+    return text
+
+
+def _parse_pub_date(raw_date):
+    if not raw_date:
+        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        dt = parsedate_to_datetime(raw_date.strip())
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    except Exception:
+        m = re.search(r"\d{4}-\d{2}-\d{2}", raw_date)
+        return m.group(0) if m else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _make_item_id(prefix, url, title):
+    digest = hashlib.sha1(f"{url}|{title}".encode("utf-8")).hexdigest()[:10]
+    return f"{prefix}-{digest}"
+
+
+def fetch_rss_feed(feed_cfg, timeout=12):
+    """Fetch and parse an RSS 2.0 or Atom feed into candidate update dicts."""
+    items = []
+    req = urllib.request.Request(feed_cfg["url"], headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+
+    root = ET.fromstring(raw)
+    # RSS 2.0 <item>
+    rss_items = root.findall(".//item")
+    for it in rss_items[:15]:
+        title = html.unescape((it.findtext("title") or "").strip())
+        link = (it.findtext("link") or "").strip()
+        desc = _strip_html(it.findtext("description") or "")
+        pub_date = _parse_pub_date(it.findtext("pubDate") or "")
+        if title and link:
+            items.append({
+                "id": _make_item_id("upd-rss", link, title),
+                "title": title,
+                "sourceName": feed_cfg["sourceName"],
+                "sourceOrganization": feed_cfg["sourceOrganization"],
+                "sourceUrl": link,
+                "publicationDate": pub_date,
+                "description": desc or f"Official update published by {feed_cfg['sourceName']}.",
+                "category": feed_cfg["category"],
+                "trustScore": feed_cfg["trustScore"],
+            })
+    return items
+
+
+def fetch_html_news(page_cfg, timeout=12):
+    """Fetch a trusted HTML news page and extract polar-relevant headline links."""
+    items = []
+    req = urllib.request.Request(page_cfg["url"], headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw_html = resp.read().decode("utf-8", errors="replace")
+
+    parser = _AnchorExtractor()
+    parser.feed(raw_html)
+
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    seen_links = set()
+    for href, text in parser.links:
+        abs_url = urllib.parse.urljoin(page_cfg["url"], href)
+        if abs_url in seen_links or abs_url.rstrip("/") == page_cfg["url"].rstrip("/"):
+            continue
+        seen_links.add(abs_url)
+        items.append({
+            "id": _make_item_id("upd-web", abs_url, text),
+            "title": text,
+            "sourceName": page_cfg["sourceName"],
+            "sourceOrganization": page_cfg["sourceOrganization"],
+            "sourceUrl": abs_url,
+            "publicationDate": today,
+            "description": f"Official notice or news link extracted from {page_cfg['sourceName']}.",
+            "category": page_cfg["category"],
+            "trustScore": page_cfg["trustScore"],
+        })
+        if len(items) >= 20:
+            break
+    return items
+
+
+def _load_approved_submissions():
+    """Load curator-approved manual submissions so they stay synced in updates.json."""
+    if not os.path.exists(SUBMISSIONS_FILE):
+        return []
+    try:
+        with open(SUBMISSIONS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        subs = data.get("submissions", []) if isinstance(data, dict) else data
+        approved = []
+        for s in subs:
+            if s.get("status") == "APPROVED" and s.get("originalUrl"):
+                approved.append({
+                    "id": s.get("id") or _make_item_id("upd-curated", s["originalUrl"], s.get("title", "")),
+                    "title": s.get("title", "Curated Polar Resource"),
+                    "sourceName": s.get("sourceName") or s.get("sourceOrganization") or "Trusted Contributor",
+                    "sourceOrganization": s.get("sourceOrganization") or "CryoVerse Curated Contributor",
+                    "sourceUrl": s["originalUrl"],
+                    "publicationDate": s.get("submittedDate") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                    "description": s.get("description") or f"Verified contributor upload submitted by {s.get('submittedBy', 'Trusted Curator')}.",
+                    "region": s.get("region"),
+                    "audience": s.get("audience"),
+                    "category": s.get("category", "Polar science reports"),
+                    "trustScore": "VERIFIED (Trusted Curator Upload)"
+                })
+        return approved
+    except Exception as e:
+        print(f"Notice: Could not read approved submissions: {e}")
+        return []
+
 
 def run_ingestion():
     print(f"[{datetime.now(timezone.utc).isoformat()}] Starting CryoVerse Polar Ingestion Pipeline...")
@@ -186,12 +390,43 @@ def run_ingestion():
 
     existing_ids = {u.get("id") for u in existing_updates}
     existing_titles = {u.get("title", "").strip().lower() for u in existing_updates}
+    existing_urls = {u.get("originalUrl", "").strip() for u in existing_updates}
+
+    candidates = list(OFFICIAL_SOURCE_SEEDS)
+    live_feeds_checked = 0
+    feed_errors = []
+
+    # Fetch live RSS feeds
+    for feed_cfg in LIVE_RSS_FEEDS:
+        live_feeds_checked += 1
+        try:
+            fetched = fetch_rss_feed(feed_cfg)
+            print(f"Fetched {len(fetched)} RSS items from {feed_cfg['url']}")
+            candidates.extend(fetched)
+        except Exception as e:
+            msg = f"RSS error ({feed_cfg['url']}): {e}"
+            print(f"Warning: {msg}")
+            feed_errors.append(msg)
+
+    # Fetch live HTML news pages
+    for page_cfg in LIVE_HTML_SOURCES:
+        live_feeds_checked += 1
+        try:
+            fetched = fetch_html_news(page_cfg)
+            print(f"Fetched {len(fetched)} HTML candidate links from {page_cfg['url']}")
+            candidates.extend(fetched)
+        except Exception as e:
+            msg = f"HTML fetch error ({page_cfg['url']}): {e}"
+            print(f"Warning: {msg}")
+            feed_errors.append(msg)
+
+    # Include curator-approved manual submissions
+    candidates.extend(_load_approved_submissions())
 
     new_items_count = 0
-    validated_items = []
+    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    # Process seeds & feeds
-    for seed in OFFICIAL_SOURCE_SEEDS:
+    for seed in candidates:
         item_id = seed["id"]
         title = seed["title"]
         url = seed["sourceUrl"]
@@ -205,23 +440,22 @@ def run_ingestion():
         # 2. Validation: Polar Relevance Check
         combined_text = f"{title} {desc}"
         if not is_polar_relevant(combined_text):
-            print(f"Rejected item [{item_id}]: Content not polar-relevant.")
             continue
 
         # 3. Deduplication Check
-        if item_id in existing_ids or title.strip().lower() in existing_titles:
-            # Update last checked
+        norm_title = title.strip().lower()
+        norm_url = url.strip()
+        if item_id in existing_ids or norm_title in existing_titles or (norm_url in existing_urls and not item_id.startswith("upd-")):
             for u in existing_updates:
-                if u.get("id") == item_id or u.get("title", "").strip().lower() == title.strip().lower():
-                    u["lastChecked"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-                    validated_items.append(u)
+                if u.get("id") == item_id or u.get("title", "").strip().lower() == norm_title:
+                    u["lastChecked"] = now_str
                     break
             continue
 
         # 4. Classification & Standardization
         region = seed.get("region") or classify_region(combined_text)
         audience = seed.get("audience") or classify_audience(combined_text, seed.get("category", ""))
-        
+
         standardized = {
             "id": item_id,
             "title": title,
@@ -232,7 +466,7 @@ def run_ingestion():
             "sourceOrganization": seed.get("sourceOrganization", "National Centre for Polar and Ocean Research"),
             "originalUrl": url,
             "publicationDate": seed.get("publicationDate", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
-            "lastChecked": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "lastChecked": now_str,
             "topic": seed.get("topic", "Polar Science & Expeditions"),
             "audience": audience,
             "region": region,
@@ -244,9 +478,13 @@ def run_ingestion():
 
         existing_updates.insert(0, standardized)
         existing_ids.add(item_id)
-        existing_titles.add(title.strip().lower())
+        existing_titles.add(norm_title)
+        existing_urls.add(norm_url)
         new_items_count += 1
         print(f"Ingested and VERIFIED: [{item_id}] {title}")
+
+    # Sort newest first by publicationDate
+    existing_updates.sort(key=lambda x: x.get("publicationDate", ""), reverse=True)
 
     # Write back updates.json
     with open(UPDATES_FILE, "w", encoding="utf-8") as f:
@@ -257,6 +495,8 @@ def run_ingestion():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "total_active_updates": len(existing_updates),
         "newly_ingested": new_items_count,
+        "live_feeds_checked": live_feeds_checked,
+        "feed_errors": feed_errors,
         "trusted_domains_evaluated": len(TRUSTED_DOMAINS),
         "status": "SUCCESS"
     }
@@ -266,6 +506,7 @@ def run_ingestion():
 
     print(f"Ingestion complete. Total active updates: {len(existing_updates)}, Newly added: {new_items_count}")
     return log_entry
+
 
 if __name__ == "__main__":
     run_ingestion()

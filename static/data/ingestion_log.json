@@ -1,7 +1,9 @@
 {
-  "timestamp": "2026-10-01T12:26:53.916547+00:00",
-  "total_active_updates": 5,
-  "newly_ingested": 5,
+  "timestamp": "2026-12-28T04:03:09.626714+00:00",
+  "total_active_updates": 46,
+  "newly_ingested": 41,
+  "live_feeds_checked": 4,
+  "feed_errors": [],
   "trusted_domains_evaluated": 13,
   "status": "SUCCESS"
 }

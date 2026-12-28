@@ -11,9 +11,11 @@ Serves static frontend assets and provides RESTful endpoints for:
 
 import http.server
 import socketserver
-import json
 import os
 import sys
+import json
+import base64
+import re
 import urllib.parse
 import math
 import random
@@ -29,6 +31,10 @@ if hasattr(sys.stderr, 'reconfigure'):
 PORT = 8080
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
+UPLOADS_DIR = os.path.join(STATIC_DIR, "uploads")
+CURATOR_ACCESS_KEY = os.environ.get("CRYOVERSE_CURATOR_KEY", "").strip()
+ALLOWED_UPLOAD_EXTS = {".pdf", ".csv", ".json", ".png", ".jpg", ".jpeg"}
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 # Load local JSON databases
 def load_json(filename):
@@ -235,24 +241,143 @@ class CryoVerseHandler(http.server.SimpleHTTPRequestHandler):
             if not isinstance(subs, dict):
                 subs = {"submissions": [], "reports": []}
 
+            curator_key = (data.get("curatorKey") or "").strip()
+            is_trusted_curator = bool(curator_key)
+            if is_trusted_curator and not CURATOR_ACCESS_KEY:
+                self.send_json_error(503, "Trusted curator uploads are disabled until CRYOVERSE_CURATOR_KEY is configured on the server.")
+                return
+            if is_trusted_curator and curator_key != CURATOR_ACCESS_KEY:
+                self.send_json_error(403, "Invalid Trusted Curator Key.")
+                return
+
+            original_url = (data.get("originalUrl") or "").strip()
+            file_name = (data.get("fileName") or "").strip()
+            file_b64 = (data.get("fileContentBase64") or "").strip()
+
+            if file_name and file_b64:
+                if not is_trusted_curator:
+                    self.send_json_error(403, "A valid Trusted Curator Key is required to upload files directly.")
+                    return
+                ext = os.path.splitext(file_name)[1].lower()
+                if ext not in ALLOWED_UPLOAD_EXTS:
+                    self.send_json_error(400, f"Unsupported file type '{ext}'. Allowed: {', '.join(sorted(ALLOWED_UPLOAD_EXTS))}")
+                    return
+                try:
+                    raw_bytes = base64.b64decode(file_b64, validate=True)
+                except Exception:
+                    self.send_json_error(400, "Invalid base64 file payload.")
+                    return
+                if len(raw_bytes) > MAX_UPLOAD_BYTES:
+                    self.send_json_error(400, "File exceeds 10 MB upload limit.")
+                    return
+                os.makedirs(UPLOADS_DIR, exist_ok=True)
+                safe_stem = re.sub(r"[^a-zA-Z0-9._-]+", "_", os.path.splitext(os.path.basename(file_name))[0]).strip("_") or "resource"
+                saved_name = f"{int(time.time())}_{safe_stem}{ext}"
+                with open(os.path.join(UPLOADS_DIR, saved_name), "wb") as uf:
+                    uf.write(raw_bytes)
+                if not original_url:
+                    original_url = f"/uploads/{saved_name}"
+
+            sub_id = f"sub-{int(time.time())}"
+            today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            status_val = "APPROVED" if is_trusted_curator else "NEEDS_REVIEW"
+            notes_val = (
+                "Directly published by verified Trusted Curator."
+                if is_trusted_curator
+                else "Pending scientific validation by repository curators."
+            )
+
             new_sub = {
-                "id": f"sub-{int(time.time())}",
+                "id": sub_id,
                 "title": data.get("title", "Untitled Contribution"),
                 "resourceType": data.get("resourceType", "paper"),
                 "category": data.get("category", "Research papers"),
                 "sourceName": data.get("sourceName", "Community Submission"),
                 "sourceOrganization": data.get("sourceOrganization", "External Contributor"),
-                "originalUrl": data.get("originalUrl", ""),
+                "originalUrl": original_url,
+                "description": data.get("description", ""),
                 "submittedBy": data.get("submittedBy", "Anonymous Researcher"),
-                "submittedDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                "status": "NEEDS_REVIEW",
-                "moderationNotes": "Pending scientific validation by repository curators.",
+                "submittedDate": today_str,
+                "status": status_val,
+                "moderationNotes": notes_val,
                 "region": data.get("region", "Global Cryosphere"),
                 "audience": data.get("audience", ["General"])
             }
             subs.setdefault("submissions", []).insert(0, new_sub)
             save_json("user_submissions.json", subs)
-            self.send_json_response({"status": "SUBMITTED", "item": new_sub})
+
+            if is_trusted_curator and original_url:
+                updates = db["updates"] if isinstance(db["updates"], list) else []
+                updates.insert(0, {
+                    "id": f"upd-curated-{int(time.time())}",
+                    "title": new_sub["title"],
+                    "description": new_sub["description"] or f"Trusted upload by {new_sub['submittedBy']} ({new_sub['sourceOrganization']}).",
+                    "resourceType": new_sub["resourceType"],
+                    "category": new_sub["category"],
+                    "sourceName": new_sub["sourceName"],
+                    "sourceOrganization": new_sub["sourceOrganization"],
+                    "originalUrl": original_url,
+                    "publicationDate": today_str,
+                    "lastChecked": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    "topic": "Trusted Contributor Upload",
+                    "audience": new_sub["audience"],
+                    "region": new_sub["region"],
+                    "mission": "Trusted Curator Contribution",
+                    "station": "Polar Stations",
+                    "verificationStatus": "VERIFIED",
+                    "trustScore": "VERIFIED (Trusted Curator Upload)"
+                })
+                save_json("updates.json", updates)
+
+            self.send_json_response({"status": "PUBLISHED" if is_trusted_curator else "SUBMITTED", "item": new_sub})
+            return
+
+        elif parsed.path == "/api/submissions/approve":
+            if not CURATOR_ACCESS_KEY:
+                self.send_json_error(503, "Trusted curator approvals are disabled until CRYOVERSE_CURATOR_KEY is configured on the server.")
+                return
+            curator_key = (data.get("curatorKey") or "").strip()
+            if curator_key != CURATOR_ACCESS_KEY:
+                self.send_json_error(403, "Invalid Trusted Curator Key.")
+                return
+            sub_id = (data.get("id") or "").strip()
+            db = get_db()
+            subs = db["submissions"]
+            if not isinstance(subs, dict):
+                self.send_json_error(404, "No submissions found.")
+                return
+            target = next((s for s in subs.get("submissions", []) if s.get("id") == sub_id), None)
+            if not target:
+                self.send_json_error(404, f"Submission '{sub_id}' not found.")
+                return
+            target["status"] = "APPROVED"
+            target["moderationNotes"] = "Approved & published by Trusted Curator."
+            save_json("user_submissions.json", subs)
+
+            updates = db["updates"] if isinstance(db["updates"], list) else []
+            if not any(u.get("id") == f"upd-{sub_id}" for u in updates):
+                updates.insert(0, {
+                    "id": f"upd-{sub_id}",
+                    "title": target.get("title", "Curated Polar Resource"),
+                    "description": target.get("description") or f"Verified contribution from {target.get('sourceOrganization', 'Trusted Source')}.",
+                    "resourceType": target.get("resourceType", "update"),
+                    "category": target.get("category", "Polar science reports"),
+                    "sourceName": target.get("sourceName", "Trusted Contributor"),
+                    "sourceOrganization": target.get("sourceOrganization", "Trusted Contributor"),
+                    "originalUrl": target.get("originalUrl", ""),
+                    "publicationDate": target.get("submittedDate", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
+                    "lastChecked": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    "topic": "Curated Polar Science",
+                    "audience": target.get("audience", ["General"]),
+                    "region": target.get("region", "Global Cryosphere"),
+                    "mission": "Curator Approved",
+                    "station": "Polar Stations",
+                    "verificationStatus": "VERIFIED",
+                    "trustScore": "VERIFIED (Trusted Curator Approved)"
+                })
+                save_json("updates.json", updates)
+
+            self.send_json_response({"status": "APPROVED", "item": target})
             return
 
         elif parsed.path == "/api/reports":
